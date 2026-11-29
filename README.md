@@ -348,9 +348,10 @@ Built for **IT 314** under the **Business Analytics** track, with System Managem
       <br /><a href="https://github.com/BensonRicohermoso">@BensonRicohermoso</a>
     </td>
     <td align="center" width="33%">
-      <img src="https://img.shields.io/badge/DF-111111?style=for-the-badge" height="96" alt="Dan Fajarda" />
+      <a href="https://github.com/dnfrln"><img src="https://github.com/dnfrln.png?size=160" width="96" alt="Dan Fajarda" /></a>
       <br /><b>Dan Fajarda</b>
       <br /><sub>UI/UX &amp; Business Analyst</sub>
+      <br /><a href="https://github.com/dnfrln">@dnfrln</a>
     </td>
   </tr>
 </table>
