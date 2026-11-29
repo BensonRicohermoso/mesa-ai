@@ -1,13 +1,48 @@
 import { supabase } from "../../config/supabase.js";
 import { createAuthError } from "../../lib/errors.js";
+import { STAFF_ORDER_COLUMNS, formatPaymentResult, formatStaffOrder } from "../../lib/staff-orders.js";
 
-export async function confirmPayment({ orderRef, method, amountTendered, referenceNumber, staffId }) {
-  const { error } = await supabase.rpc("confirm_order_payment", {
+// Expire overdue unpaid orders so the cashier never sees one that can no longer be paid.
+async function expireUnpaidOrders() {
+  const { error } = await supabase.rpc("expire_unpaid_orders");
+  if (error) throw error;
+}
+
+// Load one order for the cashier after a QR scan or typed reference.
+export async function getOrderForCashier(orderRef) {
+  await expireUnpaidOrders();
+  const { data, error } = await supabase
+    .from("orders")
+    .select(STAFF_ORDER_COLUMNS)
+    .eq("order_ref", orderRef)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) throw createAuthError(404, "ORDER_NOT_FOUND", "No order matches that reference.");
+  return formatStaffOrder(data);
+}
+
+// List unpaid pending orders waiting at the counter, oldest first.
+export async function listPendingPayments() {
+  await expireUnpaidOrders();
+  const { data, error } = await supabase
+    .from("orders")
+    .select(STAFF_ORDER_COLUMNS)
+    .eq("order_status", "pending")
+    .eq("payment_status", "unpaid")
+    .order("created_at", { ascending: true })
+    .limit(50);
+  if (error) throw error;
+  return (data || []).map(formatStaffOrder);
+}
+
+export async function confirmPayment({ orderRef, method, amountTendered, referenceNumber, staffId, scannedAt }) {
+  const { data, error } = await supabase.rpc("confirm_order_payment", {
     p_order_ref: orderRef, p_method: method, p_amount_tendered: amountTendered,
     p_reference_number: referenceNumber || null, p_confirmed_by: staffId,
+    p_scanned_at: scannedAt || null,
   });
-  if (!error) return { ok: true };
+  if (!error) return formatPaymentResult(data);
   const code = String(error.message || "").match(/(ORDER_NOT_FOUND|PAYMENT_NOT_ALLOWED|INSUFFICIENT_TENDERED)/)?.[1];
-  if (code) throw createAuthError(code === "ORDER_NOT_FOUND" ? 404 : 409, code, code === "INSUFFICIENT_TENDERED" ? "Cash tendered is below the order total." : "This order cannot be paid in its current state.");
+  if (code) throw createAuthError(code === "ORDER_NOT_FOUND" ? 404 : 409, code, code === "INSUFFICIENT_TENDERED" ? "Cash tendered is below the order total." : code === "ORDER_NOT_FOUND" ? "No order matches that reference." : "This order cannot be paid in its current state.");
   throw error;
 }

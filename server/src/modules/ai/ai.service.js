@@ -1,5 +1,6 @@
 import { createAuthError } from "../../lib/errors.js";
 import { geminiClient } from "./gemini.client.js";
+import { analyticsService } from "../analytics/analytics.service.js";
 
 const DEFAULT_TTL_MS = 5 * 60 * 1000;
 const MAX_CACHE_SIZE = 50;
@@ -574,4 +575,4 @@ export function createAiService({
   };
 }
 
-export const aiService = createAiService();
+export const aiService = createAiService({ analytics: analyticsService });

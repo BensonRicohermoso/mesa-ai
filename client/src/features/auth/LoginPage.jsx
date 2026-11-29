@@ -16,8 +16,8 @@ export function LoginPage({ onOpenOwner }) {
     setError('')
     setIsSubmitting(true)
     try {
-      await login(email, password, remember)
-      onOpenOwner()
+      const stored = await login(email, password, remember)
+      onOpenOwner(stored?.staff?.role)
     } catch (requestError) {
       setError(requestError.message)
     } finally {
@@ -65,7 +65,7 @@ export function LoginPage({ onOpenOwner }) {
               className="primary-button"
               type="button"
               style={{ width: '100%' }}
-              onClick={onOpenOwner}
+              onClick={() => onOpenOwner(session.staff.role)}
             >
               Resume As {session.staff.fullName} &rarr;
             </button>

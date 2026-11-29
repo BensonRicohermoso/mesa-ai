@@ -9,6 +9,8 @@
 - [ ] Set `NODE_ENV=production` and an exact HTTPS `CLIENT_URL`; verify the browser Origin is accepted by CORS.
 - [ ] Set `SUPABASE_URL` and `SUPABASE_SECRET_KEY` (or legacy service-role key) only in the server host’s secret store. Never expose either to Vite.
 - [ ] Set `ORDER_EXPIRY_MINUTES`; set `ERROR_MONITOR_WEBHOOK_URL` if a central alerting service is used.
+- [ ] Apply `20261129100000_cashier_kitchen_realtime.sql` before using the cashier POS and kitchen display. It replaces `confirm_order_payment`, so deploy the matching server at the same time.
+- [ ] Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (or `VITE_SUPABASE_ANON_KEY`) for the client so the cashier and kitchen screens get live updates. Only the public key goes to Vite. Without them the screens fall back to refreshing every 10 seconds.
 - [ ] Start the API once with the production environment: startup must reject missing secrets and a non-HTTPS production client origin.
 
 ## Data protection and recovery
