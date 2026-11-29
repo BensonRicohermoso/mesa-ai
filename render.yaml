@@ -1,0 +1,82 @@
+# Render Blueprint for MESA-AI: the Express API and the React client.
+# Render: New > Blueprint > pick this repo. Values marked `sync: false` are
+# asked for once in the dashboard and never stored here (the repo is public).
+# Setup steps: docs/DEPLOYMENT_RENDER.md
+
+services:
+  # Express API (server/). It needs a long-running process for the
+  # unpaid-order expiry timer.
+  - type: web
+    name: mesa-ai-api
+    runtime: node
+    plan: free # free instances sleep after 15 idle minutes; see the Render guide
+    region: singapore # closest Render region to Manila
+    rootDir: server
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: ORDER_EXPIRY_MINUTES
+        value: "20"
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      # Secrets: server only, never give them to the client service.
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      # The client's exact HTTPS origin, no trailing slash,
+      # e.g. https://mesa-ai-client.onrender.com. CORS allows only this origin.
+      - key: CLIENT_URL
+        sync: false
+      - key: ERROR_MONITOR_WEBHOOK_URL
+        sync: false
+
+  # React + Vite client (client/), served as a static site from Render's CDN.
+  - type: web
+    name: mesa-ai-client
+    runtime: static
+    rootDir: client
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    autoDeploy: true
+    # No router library: App.jsx reads window.location, so every path
+    # (/owner, /cashier, /kitchen, /t/<token> from table QR codes) must
+    # serve index.html.
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Vite reads these at build time and ships them to the browser, so
+      # public values only. Change one, then redeploy the client.
+      # The API's HTTPS URL, no trailing slash and no /api,
+      # e.g. https://mesa-ai-api.onrender.com
+      - key: VITE_API_URL
+        sync: false
+      - key: VITE_SUPABASE_URL
+        sync: false
+      # The publishable (anon) key only, never the secret key.
+      - key: VITE_SUPABASE_PUBLISHABLE_KEY
+        sync: false
