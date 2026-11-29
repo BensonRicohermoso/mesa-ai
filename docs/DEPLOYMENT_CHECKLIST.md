@@ -1,5 +1,7 @@
 # Deployment checklist
 
+Hosting is Render (API and client). See [DEPLOYMENT_RENDER.md](DEPLOYMENT_RENDER.md) for the setup steps and `render.yaml`.
+
 ## Before release
 
 - [ ] Apply Supabase migrations in numeric order, including `20261124100000_staff_pin.sql`, `20261125100000_fix_drinks_category_and_order_check.sql`, and `20261126120000_security_and_order_workflow.sql`.
@@ -21,7 +23,7 @@
 
 - [ ] Enable automated Supabase backups/PITR for the production project and record the retention window and restore owner.
 - [ ] Run and document one restore rehearsal into a non-production project before demo day.
-- [ ] Confirm the server log shows no `expiry_job_failed` events. The API expires unpaid orders every minute itself; if the API can sleep (free hosting tiers), also schedule `select public.expire_unpaid_orders();` every minute with Supabase Cron.
+- [ ] Confirm the server log shows no `expiry_job_failed` events. The API expires unpaid orders every minute itself; the free Render API sleeps, so also apply `20261202100000_schedule_expire_unpaid_orders.sql`, which runs the function every minute with Supabase Cron.
 
 ## Verify and monitor
 
