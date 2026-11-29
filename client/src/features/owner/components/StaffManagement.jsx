@@ -182,8 +182,9 @@ export function StaffManagement() {
             <option value="kitchen">Kitchen</option>
           </select>
           <input
-            type="text"
             className="search-input"
+            type="search"
+            aria-label="Search staff by name or email"
             placeholder="Search name or email…"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}

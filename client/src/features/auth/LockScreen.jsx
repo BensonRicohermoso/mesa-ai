@@ -64,7 +64,7 @@ export function LockScreen({ staff, shiftRemainingFormatted, onUnlock, onSignOut
         </p>
 
         {/* Exactly 4 PIN Dots */}
-        <div className="pin-display" aria-label="PIN digits entered">
+        <div className="pin-display" role="img" aria-label={`${pin.length} of 4 digits entered`}>
           {[0, 1, 2, 3].map((index) => (
             <span
               key={index}
@@ -91,9 +91,9 @@ export function LockScreen({ staff, shiftRemainingFormatted, onUnlock, onSignOut
             type="button"
             className="keypad-btn action-btn"
             onClick={handleClear}
-            title="Clear"
+            aria-label="Clear PIN"
           >
-            CLR
+            Clear
           </button>
           <button
             type="button"
@@ -106,7 +106,7 @@ export function LockScreen({ staff, shiftRemainingFormatted, onUnlock, onSignOut
             type="button"
             className="keypad-btn action-btn"
             onClick={handleBackspace}
-            title="Backspace"
+            aria-label="Delete last digit"
           >
             ⌫
           </button>
@@ -118,12 +118,12 @@ export function LockScreen({ staff, shiftRemainingFormatted, onUnlock, onSignOut
           type="button"
           onClick={handleUnlock}
         >
-          {isSubmitting ? 'Unlocking…' : 'Unlock Terminal'}
+          {isSubmitting ? 'Unlocking…' : 'Unlock'}
         </button>
 
         <div className="lock-footer">
           <button className="quiet-button" type="button" onClick={onSignOut}>
-            End Shift / Sign Out with Password
+            Sign out
           </button>
         </div>
       </div>

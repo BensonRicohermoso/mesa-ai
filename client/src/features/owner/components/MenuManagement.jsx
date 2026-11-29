@@ -311,8 +311,9 @@ export function MenuManagement() {
             </div>
             <div className="panel-header-right">
               <input
-                type="text"
                 className="search-input"
+                type="search"
+                aria-label="Search menu items"
                 placeholder="Search items…"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}

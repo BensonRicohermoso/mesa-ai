@@ -118,7 +118,7 @@ function StaffModalForm({ onClose, onSave, staff }) {
           <div className="form-row">
             <div className="form-group">
               <label className="form-label" htmlFor="staff-name-input">
-                FULL NAME
+                Full name
               </label>
               <input
                 id="staff-name-input"
@@ -135,7 +135,7 @@ function StaffModalForm({ onClose, onSave, staff }) {
 
             <div className="form-group">
               <label className="form-label" htmlFor="staff-role-select">
-                FLOOR ROLE
+                Floor role
               </label>
               <select
                 id="staff-role-select"
@@ -161,7 +161,7 @@ function StaffModalForm({ onClose, onSave, staff }) {
 
           <div className="form-group">
             <label className="form-label" htmlFor="staff-email-input">
-              EMAIL ADDRESS
+              Email address
             </label>
             <input
               id="staff-email-input"
@@ -238,7 +238,7 @@ function StaffModalForm({ onClose, onSave, staff }) {
 
           <div className="form-group form-group--inline">
             <span className="form-label" style={{ marginBottom: 0 }}>
-              ACCOUNT STATUS
+              Account status
             </span>
             <button
               type="button"

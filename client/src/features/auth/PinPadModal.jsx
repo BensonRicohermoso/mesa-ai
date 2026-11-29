@@ -148,7 +148,7 @@ function PinPadModalContent({ onClose, onSwitchSuccess, activeStaffId }) {
         )}
 
         {/* PIN dot display */}
-        <div className="pin-display" aria-label={`${pin.length} of 4 PIN digits entered`}>
+        <div className="pin-display" role="img" aria-label={`${pin.length} of 4 PIN digits entered`}>
           {[0, 1, 2, 3].map((i) => (
             <span key={i} className={`pin-dot ${i < pin.length ? 'filled' : ''}`} />
           ))}
@@ -174,9 +174,9 @@ function PinPadModalContent({ onClose, onSwitchSuccess, activeStaffId }) {
             className="keypad-btn action-btn"
             onClick={handleClear}
             disabled={isSubmitting || noPin}
-            title="Clear"
+            aria-label="Clear PIN"
           >
-            CLR
+            Clear
           </button>
           <button
             type="button"
@@ -191,7 +191,7 @@ function PinPadModalContent({ onClose, onSwitchSuccess, activeStaffId }) {
             className="keypad-btn action-btn"
             onClick={handleBackspace}
             disabled={isSubmitting || noPin}
-            title="Backspace"
+            aria-label="Delete last digit"
           >
             ⌫
           </button>

@@ -112,7 +112,7 @@ function MenuItemModalForm({ onClose, onSave, item, categories }) {
           <div className="form-row">
             <div className="form-group form-group--flex">
               <label className="form-label" htmlFor="menu-item-name-input">
-                ITEM NAME
+                Item name
               </label>
               <input
                 id="menu-item-name-input"
@@ -127,7 +127,7 @@ function MenuItemModalForm({ onClose, onSave, item, categories }) {
             </div>
             <div className="form-group">
               <label className="form-label" htmlFor="menu-item-category-select">
-                CATEGORY
+                Category
               </label>
               <select
                 id="menu-item-category-select"
@@ -148,7 +148,7 @@ function MenuItemModalForm({ onClose, onSave, item, categories }) {
 
           <div className="form-group">
             <label className="form-label" htmlFor="menu-item-description-input">
-              DESCRIPTION
+              Description
             </label>
             <textarea
               id="menu-item-description-input"
@@ -161,7 +161,7 @@ function MenuItemModalForm({ onClose, onSave, item, categories }) {
 
           <div className="form-group">
             <label className="form-label" htmlFor="menu-item-image-url-input">
-              IMAGE URL
+              Image URL
             </label>
             <input
               id="menu-item-image-url-input"
@@ -176,7 +176,7 @@ function MenuItemModalForm({ onClose, onSave, item, categories }) {
           <div className="form-row">
             <div className="form-group">
               <label className="form-label" htmlFor="menu-item-price-input">
-                SELLING PRICE (₱)
+                Selling price (₱)
               </label>
               <input
                 id="menu-item-price-input"
@@ -191,7 +191,7 @@ function MenuItemModalForm({ onClose, onSave, item, categories }) {
             </div>
             <div className="form-group">
               <label className="form-label" htmlFor="menu-item-cost-input">
-                COST PRICE (₱)
+                Cost price (₱)
               </label>
               <input
                 id="menu-item-cost-input"
@@ -208,7 +208,7 @@ function MenuItemModalForm({ onClose, onSave, item, categories }) {
 
           <div className="form-group form-group--inline">
             <span className="form-label" style={{ marginBottom: 0 }}>
-              AVAILABILITY
+              Availability
             </span>
             <button
               type="button"
