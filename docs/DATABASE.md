@@ -24,7 +24,7 @@
 
 | 14 | `20261129100000_cashier_kitchen_realtime.sql` | Cashier/kitchen realtime support and `confirm_order_payment` with `p_scanned_at`. | Claude | 2026-11-29 | Pending | — |
 
-| 15 | `20261130100000_menu_images_bucket.sql` | Create the public `menu-images` Storage bucket (3 MB, JPEG/PNG/WebP) for menu item photos. | Claude | 2026-11-30 | Pending | — |
+| 15 | `20261130100000_menu_images_bucket.sql` | Create the public `menu-images` Storage bucket (3 MB, JPEG/PNG/WebP) for menu item photos. | Claude | 2026-11-30 | Applied | 2026-11-30 |
 
 | 16 | `20261130110000_staff_photos.sql` | Add `staff_profiles.photo_url` and the public `staff-photos` Storage bucket (3 MB, JPEG/PNG/WebP). | Claude | 2026-11-30 | Pending | — |
 
