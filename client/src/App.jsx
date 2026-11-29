@@ -6,6 +6,9 @@ import { LoginPage } from './features/auth/LoginPage.jsx'
 import { ProtectedRoute } from './features/auth/ProtectedRoute.jsx'
 import './App.css'
 
+const CustomerOrderPage = lazy(() =>
+  import('./features/customer/CustomerOrderPage.jsx').then((module) => ({ default: module.CustomerOrderPage }))
+)
 const OwnerHome = lazy(() => import('./features/owner/OwnerHome.jsx').then((module) => ({ default: module.OwnerHome })))
 const CashierPOS = lazy(() => import('./features/cashier/CashierPOS.jsx').then((module) => ({ default: module.CashierPOS })))
 const KitchenDisplay = lazy(() => import('./features/kitchen/KitchenDisplay.jsx').then((module) => ({ default: module.KitchenDisplay })))
@@ -82,7 +85,27 @@ function AppContent() {
   )
 }
 
+// Customer table links look like /t/:tableCode and need no staff login.
+function getCustomerTableCode() {
+  const match = window.location.pathname.match(/^\/t\/([^/]+)\/?$/)
+  if (!match) return null
+  try {
+    return decodeURIComponent(match[1])
+  } catch {
+    return null
+  }
+}
+
 export default function App() {
+  const customerTableCode = getCustomerTableCode()
+  if (customerTableCode) {
+    return (
+      <Suspense fallback={<main className="app-loading" aria-live="polite">Loading menu…</main>}>
+        <CustomerOrderPage tableCode={customerTableCode} />
+      </Suspense>
+    )
+  }
+
   return (
     <AuthProvider>
       <AppContent />
