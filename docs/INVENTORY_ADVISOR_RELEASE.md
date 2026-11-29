@@ -2,12 +2,14 @@
 
 ## Configuration order
 
-1. Add suppliers.
+All of these live in Planning → Inventory setup.
+
+1. Add suppliers (Suppliers tab; it also lists ingredients that still need one).
 2. Add ingredients with their normalized base unit.
 3. Build every active menu item's complete recipe.
-4. Record an initial physical count for each ingredient.
+4. Record an initial physical count for each ingredient (Stock counts tab; wastage and deliveries are recorded there too).
 5. Set par levels, unit cost, supplier, and lead time.
-6. Add dated promotions, closures, holidays, or large orders.
+6. Add dated promotions, closures, holidays, or large orders (Promotions & closures tab).
 7. Open Planning and resolve its setup warnings before relying on restock actions.
 
 Planning is decision support only. It never places an order or changes stock.
