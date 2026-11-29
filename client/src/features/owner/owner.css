@@ -566,7 +566,7 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--muted-gray);
+  color: #a8a8a8;
   border: 1px solid rgba(255, 255, 255, 0.15);
   padding: 0.2rem 0.65rem;
   white-space: nowrap;
@@ -662,7 +662,7 @@
   align-items: center;
   justify-content: center;
   min-height: 200px;
-  color: var(--muted-gray);
+  color: #a8a8a8;
   font-family: var(--font-sans);
   font-size: 0.85rem;
 }
@@ -955,7 +955,7 @@ select.form-input option {
 
 .table-url-text {
   font-size: 0.78rem;
-  color: var(--muted-gray);
+  color: #a8a8a8;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1220,14 +1220,14 @@ select.form-input option {
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--muted-gray);
+  color: #a8a8a8;
   border: 1px solid rgba(255, 255, 255, 0.2);
   padding: 0.14rem 0.45rem;
 }
 
 .staff-email-text {
   font-size: 0.8rem;
-  color: var(--muted-gray);
+  color: #a8a8a8;
 }
 
 .staff-pin-status {
@@ -1235,7 +1235,7 @@ select.form-input option {
   font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.08em;
-  color: var(--muted-gray);
+  color: #a8a8a8;
 }
 
 .staff-pin-status--set {
@@ -1256,7 +1256,7 @@ select.form-input option {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--muted-gray);
+  color: #a8a8a8;
 }
 
 .form-hint {
@@ -1414,7 +1414,7 @@ select.form-input option {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--muted-gray);
+  color: #a8a8a8;
 }
 
 .action-pill--preview {
@@ -1462,7 +1462,7 @@ select.form-input option {
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--muted-gray);
+  color: #a8a8a8;
 }
 
 .kpi-value {
@@ -1490,13 +1490,13 @@ select.form-input option {
 }
 
 .kpi-delta--down {
-  color: var(--muted-gray);
+  color: #a8a8a8;
 }
 
 .kpi-secondary {
   font-family: var(--font-sans);
   font-size: 0.78rem;
-  color: var(--muted-gray);
+  color: #a8a8a8;
   font-weight: 400;
 }
 
@@ -1609,7 +1609,7 @@ select.form-input option {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--muted-gray);
+  color: #a8a8a8;
   margin-top: 0.2rem;
 }
 
@@ -1638,8 +1638,8 @@ select.form-input option {
 
 .order-status-badge--preparing,
 .order-status-badge--confirmed {
-  color: var(--muted-gray);
-  border-color: var(--muted-gray);
+  color: #aaaaaa;
+  border-color: #aaaaaa;
 }
 
 .order-status-badge--pending {
