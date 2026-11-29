@@ -2,6 +2,7 @@ import PropTypes from 'prop-types'
 import { useState } from 'react'
 import { useAuth } from '../../context/useAuth.js'
 import { PasswordInput } from '../../shared/components/PasswordInput.jsx'
+import { ThemeToggle } from '../../shared/theme/ThemeToggle.jsx'
 
 export function LoginPage({ onOpenOwner }) {
   const { session, isVerifying, login } = useAuth()
@@ -126,6 +127,11 @@ export function LoginPage({ onOpenOwner }) {
               </button>
             </form>
           )}
+
+          <div className="login-theme">
+            <span>Appearance</span>
+            <ThemeToggle />
+          </div>
 
           <p className="login-footer">
             Cashier and kitchen stations ask for a password once every 6 hours.

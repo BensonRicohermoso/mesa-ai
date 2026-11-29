@@ -92,7 +92,7 @@
 .pos-scanner-reticle {
   position: absolute;
   inset: 18%;
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  border: 1px solid rgb(var(--white-rgb) / 0.85);
   box-shadow: 0 0 0 999px rgba(5, 5, 5, 0.35);
 }
 
@@ -110,7 +110,7 @@
 }
 
 .pos-scanner .st-quiet {
-  color: rgba(255, 255, 255, 0.72);
+  color: rgb(var(--white-rgb) / 0.72);
 }
 
 .pos-queue-head {

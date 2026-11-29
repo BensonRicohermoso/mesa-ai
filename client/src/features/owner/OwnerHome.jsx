@@ -4,6 +4,7 @@ import { PinPadModal } from '../auth/PinPadModal.jsx'
 import { StationSettingsModal } from './components/StationSettingsModal.jsx'
 import { AnalyticsToolbar } from './components/AnalyticsToolbar.jsx'
 import { getPresetDateRange } from './utils/analyticsFormatters.js'
+import { ThemeToggle } from '../../shared/theme/ThemeToggle.jsx'
 import { StaffAvatar } from '../../shared/components/StaffAvatar.jsx'
 import './owner.css'
 
@@ -102,6 +103,7 @@ export function OwnerHome() {
             </div>
 
             <div className="terminal-actions">
+              <ThemeToggle />
               <button
                 className="action-pill"
                 type="button"

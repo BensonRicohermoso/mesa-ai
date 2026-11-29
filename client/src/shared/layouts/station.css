@@ -17,8 +17,8 @@
   --st-bg: var(--pure-black);
   --st-surface: var(--dark-surface);
   --st-ink: var(--white);
-  --st-muted: #a8a69f;
-  --st-line: rgba(255, 255, 255, 0.14);
+  --st-muted: var(--muted-gray);
+  --st-line: rgb(var(--white-rgb) / 0.14);
 }
 
 .st-header {
