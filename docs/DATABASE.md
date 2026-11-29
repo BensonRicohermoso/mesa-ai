@@ -22,12 +22,19 @@
 
 | 13 | `20261128100000_fix_staff_pin_regex.sql` | Fix double-escaped regex and include `extensions` in `search_path` for `verify_staff_pin` and `set_staff_pin`. | Antigravity | 2026-11-28 | Pending | — |
 
+| 14 | `20261129100000_cashier_kitchen_realtime.sql` | Cashier/kitchen realtime support and `confirm_order_payment` with `p_scanned_at`. | Claude | 2026-11-29 | Pending | — |
+
+| 15 | `20261130100000_menu_images_bucket.sql` | Create the public `menu-images` Storage bucket (3 MB, JPEG/PNG/WebP) for menu item photos. | Claude | 2026-11-30 | Pending | — |
+
+| 16 | `20261130110000_staff_photos.sql` | Add `staff_profiles.photo_url` and the public `staff-photos` Storage bucket (3 MB, JPEG/PNG/WebP). | Claude | 2026-11-30 | Pending | — |
+
 ## Seed Data
 
 | File name | Purpose | Date applied | Environment | Safe to re-run |
 | --- | --- | --- | --- | --- |
 | `001_dev_menu_and_tables.sql` | Seed 4 menu categories, 13 menu items, and 10 dining tables. | 2026-11-22 | DEV ONLY | Yes |
 | `002_dev_inventory_advisor_fixture.sql` | Seed realistic Inventory Advisor data after seed 001 and migrations 11–12. | Not applied | DEV ONLY | Yes |
+| `003_dev_staff_photos.sql` | Set demo staff photos (admin Bojelador, cashier, kitchen) to the images in `client/public/staff-photos/`. Run after migration 16. | Not applied | DEV ONLY | Yes |
 
 Seed data must never be run against production data.
 
