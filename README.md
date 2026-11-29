@@ -1,304 +1,361 @@
-# MESA-AI: Final Scope
+<div align="center">
 
-**Menu, Electronic Ordering, Service, and Analytics**
+# MESA
 
-> Customers order from their table by scanning a QR code, so the cashier only scans the order QR and confirms payment. Every order automatically feeds an owner dashboard with AI insights and forecasting.
+### Menu, Electronic Ordering, Service, and Analytics
 
----
+**Order from your table. Pay with a scan. Run the restaurant on real numbers.**
 
-## 1. Problem Statement
+[![React](https://img.shields.io/badge/React-19-111111?style=flat-square&logo=react&logoColor=61DAFB)](https://react.dev)
+[![Vite](https://img.shields.io/badge/Vite-8-111111?style=flat-square&logo=vite&logoColor=FFD62E)](https://vite.dev)
+[![Node.js](https://img.shields.io/badge/Node.js-Express_5-111111?style=flat-square&logo=nodedotjs&logoColor=5FA04E)](https://expressjs.com)
+[![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-111111?style=flat-square&logo=supabase&logoColor=3FCF8E)](https://supabase.com)
+[![Gemini](https://img.shields.io/badge/Gemini-AI_insights-111111?style=flat-square&logo=googlegemini&logoColor=8E75B2)](https://ai.google.dev)
+[![Course](https://img.shields.io/badge/IT_314-Business_Analytics-B08D57?style=flat-square)](#academic-context)
 
-Long ordering queues slow customers down and overload cashiers. Customers read the menu at the counter, cashiers type each order manually, and mistakes happen. Owners also lack an easy way to understand their sales and profit.
+<br />
 
-MESA addresses both problems:
+<img src="docs/screenshots/owner-dashboard.png" alt="MESA owner dashboard with KPI cards, sales trend, peak hours and top items" width="860" />
 
-1. **Ordering convenience:** shorter queues and less cashier work.
-2. **Owner intelligence:** a dashboard with AI insights and forecasting, built from order data.
-
-**Academic track:** Business Analytics (BA), with System Management (SM) as a secondary fit.
-
----
-
-## 2. Scope
-
-| In Scope                             | Phase 2 (Future)                       |
-| ------------------------------------ | -------------------------------------- |
-| Table QR menu, cart, order QR        | Online payment gateway (e.g. PayMongo) |
-| Cashier POS (cash and counter GCash) | Inventory and stock tracking           |
-| Kitchen display                      | Supplier and ingredient costing        |
-| Real-time order tracking             | Multi-branch support                   |
-| Owner dashboard and analytics        | Offline mode                           |
-| AI insights panel and forecasting    | Voice and image input                  |
-| Item cost and gross profit           |                                        |
-| Menu, table, and staff management    |                                        |
-| Seed data for demo                   |                                        |
+</div>
 
 ---
 
-## 3. System Flow
+## Contents
 
-```
-1. Customer scans TABLE QR, browses the menu, builds a cart, submits the order
-2. System shows an ORDER QR (Order: Pending, Payment: Unpaid)
-3. Customer joins the counter line (scan-only, no ordering at the counter)
-4. Cashier scans the ORDER QR and checks the total
-5. Cashier takes Cash or GCash and confirms payment
-6. Order becomes Confirmed + Paid and appears on the Kitchen Display
-7. Kitchen taps Preparing, then Ready
-8. Order is served and marked Completed
-9. All records feed the dashboard, AI insights, and forecasts
-```
-
-### Business Rules
-
-- Validate orders and menu availability on the backend.
-- Calculate totals on the server, never trust prices from the phone.
-- Prevent duplicate order submissions.
-- Keep **payment status** separate from **order status**.
-- Unpaid orders never reach the kitchen.
-- Unpaid orders auto-expire after a set time (e.g. 20 minutes).
-- Only cashier and admin roles can confirm payments.
-- Record timestamps for every status change and payment.
-- Store the **price and cost at order time** on each order item, so historical profit stays accurate.
-- Dashboard and AI use the same backend analytics functions.
+- [Overview](#overview)
+- [Screens](#screens)
+- [How it works](#how-it-works)
+- [Features](#features)
+- [AI insights](#ai-insights)
+- [Tech stack](#tech-stack)
+- [Getting started](#getting-started)
+- [Project structure](#project-structure)
+- [Documentation](#documentation)
+- [Academic context](#academic-context)
+- [Team](#team)
 
 ---
 
-## 4. Customer (Phone, No Login)
+## Overview
 
-### UI
+Long ordering queues slow customers down and overload cashiers. Customers read the menu at the counter, cashiers type each order by hand, and mistakes happen. Owners also lack an easy way to understand their sales and profit.
 
-- **Menu:** category tabs, search, item cards, sold-out badges, floating cart button
-- **Cart:** quantities, special instructions, total, submit button
-- **Confirmation:** order QR and order reference number
-- **Tracking:** live status bar with estimated wait time
+MESA solves both problems:
 
-### Use Cases
-
-- Scan the table QR and browse the menu
-- Add items and write special instructions
-- Submit the order and receive an order QR
-- Show the order QR at the counter to pay
-- Track Pending → Confirmed → Preparing → Ready
-- See add-on suggestions in the cart
+| | Problem | MESA's answer |
+| --- | --- | --- |
+| **Ordering** | Long lines, manual entry, wrong orders | Customers order from a **table QR code**. The cashier only scans the **order QR** and confirms payment. |
+| **Intelligence** | Owners can't see what sells or what earns | Every order feeds an **owner dashboard** with gross profit, peak hours, menu engineering, forecasts, and **AI insights**. |
 
 ---
 
-## 5. Cashier (Tablet or Laptop, Login)
+## Screens
 
-### UI
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/cashier-pos.png" alt="Cashier POS with order details and cash payment panel" />
+      <p align="center"><b>Cashier POS</b><br /><sub>Scan the order QR, take cash or GCash, confirm.</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/kitchen-display.png" alt="Kitchen display with New, Preparing and Ready columns" />
+      <p align="center"><b>Kitchen Display</b><br /><sub>Paid orders only, with timers and late flags.</sub></p>
+    </td>
+  </tr>
+</table>
 
-A single POS screen:
+<table>
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <img src="docs/screenshots/customer-menu.png" alt="Customer table menu on a phone" width="240" />
+      <p><b>Table menu</b><br /><sub>Scan, browse, add to cart.</sub></p>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <img src="docs/screenshots/customer-tracking.png" alt="Customer order tracking on a phone" width="240" />
+      <p><b>Live tracking</b><br /><sub>Placed, paid, preparing, ready, served.</sub></p>
+    </td>
+    <td valign="top" width="34%">
+      <p><b>Designed per device</b></p>
+      <ul>
+        <li><b>Customer:</b> mobile-first, no login</li>
+        <li><b>Cashier:</b> tablet or laptop</li>
+        <li><b>Kitchen:</b> dark, high-contrast screen</li>
+        <li><b>Owner:</b> desktop editorial dashboard</li>
+      </ul>
+      <p><sub>Design rules live in <a href="docs/DESIGN_SYSTEM.md">DESIGN_SYSTEM.md</a>.</sub></p>
+    </td>
+  </tr>
+</table>
 
-- **Left:** QR scanner with manual reference search
-- **Center:** order details and total
-- **Right:** payment panel (Cash or GCash) and receipt button
-- **Below:** live orders queue
-
-### Use Cases
-
-- Scan the order QR to retrieve the order instantly
-- Accept cash (amount tendered and change) or GCash (reference number)
-- Confirm payment, which sends the order to the kitchen
-- Print or show a receipt
-- Cancel an unpaid order
-- Mark served orders as Completed
-
-### Tracked Metric
-
-- **Cashier handling time:** QR scan to payment confirmed. This is the proof of reduced queueing.
-
----
-
-## 6. Kitchen (Screen or Tablet, Login)
-
-### UI
-
-Order cards in columns (**New**, **Preparing**, **Ready**) showing table number, items, quantities, special instructions, and a waiting timer.
-
-### Use Cases
-
-- See newly paid orders appear automatically
-- Tap **Preparing**, then **Ready**
-- Identify late orders by the timer
-
-### Tracked Metric
-
-- **Preparation time** from each timestamped status change.
+> Screenshots were captured from the development build with sample data.
 
 ---
 
-## 7. Owner (Laptop, Login)
+## How it works
 
-### UI
-
-```
-+-----------------------------------+--------------------+
-| KPI cards: revenue, gross profit, |  AI INSIGHTS PANEL |
-| orders, avg order, queue metrics  |  Daily briefing    |
-| Charts: sales trend, peak hours   |  Alerts            |
-| Tables: top items, recent orders  |  Forecast          |
-| Filters: date range               |  Recommendations   |
-|                                   |  Ask a question    |
-+-----------------------------------+--------------------+
+```mermaid
+flowchart LR
+    A["Customer scans<br/>table QR"] --> B["Builds cart and<br/>submits order"]
+    B --> C["Order QR shown<br/>Pending · Unpaid"]
+    C --> D["Cashier scans QR<br/>Cash or GCash"]
+    D --> E["Confirmed · Paid<br/>sent to kitchen"]
+    E --> F["Kitchen<br/>Preparing → Ready"]
+    F --> G["Served ·<br/>Completed"]
+    G --> H[("Dashboard,<br/>analytics, AI")]
+    C -. "not paid in time" .-> X["Auto-expires"]
 ```
 
-### Other Owner Pages
+### Business rules
 
-- **Analytics and Reports:** detailed charts, comparisons, report tables, export
-- **Menu Management:** items, categories, price, cost, availability
-- **Table Management:** register tables, generate and print table QR codes
-- **Staff Management:** create accounts, assign cashier or kitchen roles, deactivate
-- **Orders and Transactions:** history, payment records, status timeline
-
-### Dashboard Use Cases
-
-- Track sales, gross profit and margin, order counts, and best sellers
-- See peak hours, payment mix, cancellations, and prep time
-- See cashier handling time and online/offline share
-- Filter by date range and export reports
-
-### AI Insights Use Cases
-
-| Insight                    | Description                                                                   |
-| -------------------------- | ----------------------------------------------------------------------------- |
-| **Daily briefing**         | Yesterday's results and what to watch today                                   |
-| **Alerts**                 | Unusual sales drops, cancellation spikes, slow prep times                     |
-| **Forecast**               | Expected orders, revenue, gross profit, and peak hours                        |
-| **Menu engineering**       | Stars, Workhorses, Puzzles, and Dogs by popularity and margin                 |
-| **Profit insights**        | Revenue vs. gross profit, top profit contributors, margin by category         |
-| **Recommendations**        | Promos for slow hours, price tweaks, bundle ideas                             |
-| **Ask questions**          | "Why did profit drop this week?" with follow-up questions                     |
-| **Approval-based actions** | The AI drafts a change (e.g. mark an item unavailable) and the owner confirms |
-
-### Menu Engineering Matrix
-
-|                     | High Margin                   | Low Margin                                 |
-| ------------------- | ----------------------------- | ------------------------------------------ |
-| **High Popularity** | Star: protect and feature     | Workhorse: consider a small price increase |
-| **Low Popularity**  | Puzzle: promote or reposition | Dog: reconsider or remove                  |
-
-### AI Rules
-
-- The backend computes every number. The AI only explains verified results.
-- Responses clearly separate **data** from **AI interpretation**.
-- API keys stay on the server.
-- Use "gross profit" and "gross margin" only. Never "net profit", since rent, labor, and utilities are not tracked.
-
-### Suggested Backend Analytics Functions
-
-`getSalesSummary`, `comparePeriods`, `getTopAndBottomProducts`, `getMenuEngineering`, `getProductPairings`, `getPeakHours`, `getKitchenPerformance`, `getCashierMetrics`, `getCancellationAnalysis`, `getForecast`
+- Totals are **calculated on the server**. Prices from the phone are never trusted.
+- **Payment status** and **order status** are tracked separately, and **unpaid orders never reach the kitchen**.
+- Unpaid orders **auto-expire** after a set time.
+- Duplicate submissions are prevented with idempotency keys.
+- Only **cashier** and **admin** roles can confirm payments.
+- Every status change and payment is **timestamped**.
+- Each order item stores its **price and cost at order time**, so historical profit stays accurate.
+- The dashboard and the AI read from the **same backend analytics functions**.
 
 ---
 
-## 8. Data Strategy
+## Features
 
-| Type                 | Examples                                               | How it is created                                                                     |
-| -------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| **Setup data**       | Menu, prices, costs, categories, tables, staff         | Entered once by the owner via Menu, Table, and Staff Management (optional CSV import) |
-| **Transaction data** | Orders, items, payments, status history, cancellations | Created automatically by customers and staff using the system                         |
-| **Demo seed data**   | 4-6 weeks of past orders                               | One-time `npm run seed` script, for the demo only                                     |
+<table>
+  <tr>
+    <td valign="top" width="50%">
 
-### Cost Tracking
+**Customer** · phone, no login
+- Menu with categories, search, photos and sold-out badges
+- Cart with quantities and special instructions
+- Order QR with reference number
+- Live status tracking with estimated wait
 
-| Table         | Key Fields                                                   |
-| ------------- | ------------------------------------------------------------ |
-| `menu_items`  | `price`, `cost_price`                                        |
-| `order_items` | `quantity`, `unit_price`, `unit_cost` (copied at order time) |
+**Cashier** · login
+- Camera QR scanner with manual reference search
+- Cash (tendered and change) or GCash (reference number)
+- Awaiting-payment queue with expiry timers
+- Handling time tracked from scan to payment
 
-### Sample Menu (PHP)
+</td>
+    <td valign="top" width="50%">
 
-| Item                    | Category | Price | Cost | Margin |
-| ----------------------- | -------- | ----- | ---- | ------ |
-| Chicken Adobo Rice Meal | Meals    | 150   | 55   | 63%    |
-| Pork Sisig              | Meals    | 170   | 65   | 62%    |
-| Beef Tapa               | Meals    | 180   | 80   | 56%    |
-| Burger Steak Meal       | Meals    | 140   | 60   | 57%    |
-| Fried Chicken (2 pcs)   | Meals    | 160   | 70   | 56%    |
-| Pancit Canton           | Meals    | 120   | 35   | 71%    |
-| French Fries            | Sides    | 90    | 25   | 72%    |
-| Iced Latte              | Drinks   | 110   | 28   | 75%    |
-| Iced Tea                | Drinks   | 60    | 8    | 87%    |
-| Mango Shake             | Drinks   | 100   | 38   | 62%    |
-| Bottled Water           | Drinks   | 30    | 12   | 60%    |
-| Halo-halo               | Desserts | 99    | 40   | 60%    |
-| Leche Flan              | Desserts | 70    | 22   | 69%    |
+**Kitchen** · login
+- New, Preparing and Ready columns
+- Waiting timers and late flags
+- Preparation time recorded per order
 
-### Seed Data Patterns (so insights have something to find)
+**Owner** · login
+- KPI dashboard: gross sales, gross profit, margin, average order
+- Analytics and reports with comparisons and CSV export
+- Menu engineering matrix
+- Menu, table (printable QR), and staff management
+- AI Advisor and inventory planning
+- Quick PIN staff switching and auto-lock
 
-- Lunch rush (12-1 PM) and dinner peak, higher weekend volume
-- One popular but low-margin item (Beef Tapa)
-- One high-margin but rarely ordered item (Iced Tea)
-- A few slow weekday afternoons
-- A handful of cancelled and expired orders
+</td>
+  </tr>
+</table>
 
 ---
 
-## 9. Technology Stack
+## AI insights
 
-| Component                  | Technology                     |
-| -------------------------- | ------------------------------ |
-| Frontend                   | React, HTML, CSS, JavaScript   |
-| Backend                    | Node.js and Express.js         |
-| Database                   | PostgreSQL / Supabase          |
-| AI Integration             | Gemini API (backend only)      |
-| Data Visualization         | Chart.js                       |
-| Real-Time Updates          | Socket.IO or Supabase Realtime |
-| QR Generation and Scanning | QR code libraries              |
+The backend computes every number. Gemini only explains verified results, and each response keeps **data** separate from **AI interpretation**.
 
----
+| Insight | What it does |
+| --- | --- |
+| **Daily briefing** | Yesterday's results and what to watch today |
+| **Alerts** | Unusual sales drops, cancellation spikes, slow prep times |
+| **Forecast** | Expected orders, revenue, gross profit, and peak hours |
+| **Menu engineering** | Classifies items as Stars, Workhorses, Puzzles, and Dogs |
+| **Recommendations** | Promos for slow hours, price tweaks, bundle ideas |
+| **Ask a question** | "Why did profit drop this week?" with follow-ups |
 
-## 10. Page List (About 15 Screens)
+|                     | High margin                   | Low margin                        |
+| ------------------- | ----------------------------- | --------------------------------- |
+| **High popularity** | ⭐ **Star:** protect and feature | 🐴 **Workhorse:** small price increase |
+| **Low popularity**  | 🧩 **Puzzle:** promote or reposition | 🐕 **Dog:** reconsider or remove |
 
-| Area         | Pages                                                                                                                        |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| **Customer** | QR Menu, Cart and Checkout, Order Confirmation, Order Tracking                                                               |
-| **Shared**   | Staff Login                                                                                                                  |
-| **Cashier**  | POS and Orders Queue                                                                                                         |
-| **Kitchen**  | Kitchen Display                                                                                                              |
-| **Owner**    | Dashboard with AI Panel, Analytics and Reports, Menu Management, Table Management, Staff Management, Orders and Transactions |
+**Guardrails:** the API key stays on the server, the advisor falls back to deterministic insights if Gemini is unavailable, and MESA reports **gross** profit and margin only, since rent, labor and utilities are not tracked.
 
 ---
 
-## 11. Development Priority
+## Tech stack
 
-1. **Must-have:** auth and roles, menu and table management, QR menu, cart, order submission, cashier POS, kitchen display, order tracking, seed data
-2. **Must-have for BA track:** owner dashboard and analytics page
-3. **Signature feature:** AI insights panel (briefing, forecast, recommendations, ask questions)
-4. **Bonus:** approval-based AI actions, estimated wait time, add-on suggestions, CSV menu import
-
-### Team Roles (Suggested)
-
-| Member   | Responsibility                                                                      |
-| -------- | ----------------------------------------------------------------------------------- |
-| Member 1 | Customer ordering, cashier POS, kitchen display, real-time updates                  |
-| Member 2 | Owner dashboard, analytics page, management pages, charts, seed data                |
-| Member 3 | Database schema, auth, order and payment logic, analytics functions, AI integration |
+| Layer | Technology |
+| --- | --- |
+| Frontend | React 19, Vite, Recharts, `qrcode`, `jsqr` |
+| Backend | Node.js, Express 5, `express-rate-limit` |
+| Database and auth | Supabase (PostgreSQL, Auth, Storage, Realtime) |
+| AI | Google Gemini API, called from the server only |
+| Tooling | `node --test`, oxlint |
 
 ---
 
-## 12. Rubric Alignment (IT 314)
+## Getting started
 
-| Criteria                          | Points | How MESA Addresses It                                                  |
-| --------------------------------- | ------ | ---------------------------------------------------------------------- |
-| Website Functionality             | 30     | Working ordering, payment, kitchen, dashboard, AI, plus error handling |
-| Design, Usability, Responsiveness | 20     | Mobile-first customer UI, tablet POS and kitchen, desktop owner pages  |
-| Creativity and Innovation         | 15     | QR ordering plus agentic AI insights and forecasting                   |
-| Relevance to Track                | 15     | KPIs, profit analysis, forecasting, menu engineering (BA)              |
-| Technical Implementation          | 10     | React frontend, Node/Express backend, PostgreSQL, documented repo      |
-| Presentation and Demo             | 10     | Live QR scan, cashier confirmation, kitchen update, AI insight demo    |
+### Prerequisites
 
-### Demo Risks and Fallbacks
+- Node.js 20 or later
+- A Supabase project
+- A Gemini API key (optional, the AI Advisor has a fallback mode)
 
-- Prepare seed data so charts are never empty.
-- Keep pre-generated insight cards in case the AI API fails.
-- Deploy over HTTPS so camera scanning works.
-- Test on a real phone and tablet before the presentation.
+### 1. Install
+
+```bash
+git clone https://github.com/ChadBojelador/mesa-ai.git
+cd mesa-ai
+npm install --prefix server
+npm install --prefix client
+```
+
+### 2. Configure environment
+
+`server/.env`
+
+```env
+PORT=5000
+CLIENT_URL=http://localhost:5173
+SUPABASE_URL=
+SUPABASE_SECRET_KEY=
+SUPABASE_PUBLISHABLE_KEY=
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-2.5-flash
+ORDER_EXPIRY_MINUTES=20
+```
+
+`client/.env`
+
+```env
+VITE_API_URL=http://localhost:5000
+VITE_SUPABASE_URL=
+VITE_SUPABASE_PUBLISHABLE_KEY=   # publishable key only, for live order updates
+```
+
+### 3. Set up the database
+
+Apply the SQL files in [`supabase/migrations/`](supabase/migrations) in order, then the development seeds in [`supabase/seed/`](supabase/seed). See [DATABASE.md](docs/DATABASE.md) for details.
+
+### 4. Run
+
+```bash
+npm run dev --prefix server   # API
+npm run dev --prefix client   # web app at http://localhost:5173
+```
+
+| Route | Who | Screen |
+| --- | --- | --- |
+| `/t/:tableCode` | Customer | Table menu, cart, order QR and tracking |
+| `/login` | Staff | Sign in |
+| `/cashier` | Cashier, admin | POS and payment queue |
+| `/kitchen` | Kitchen, admin | Kitchen display |
+| `/owner` | Admin | Dashboard, management, reports, AI |
+
+### Tests
+
+```bash
+cd server
+npm run test:critical      # order and payment rules
+npm run test:fulfillment   # cashier and kitchen flow
+npm run test:analytics     # analytics functions
+node --test tests/         # everything
+```
+
+---
+
+## Project structure
+
+```
+mesa-ai/
+├── client/                 React + Vite app
+│   └── src/
+│       ├── features/       customer · cashier · kitchen · owner · auth
+│       └── shared/         API clients and shared components
+├── server/                 Express API
+│   ├── src/modules/        orders · payments · kitchen · analytics · ai · menu · tables · staff · inventory
+│   └── tests/              node:test suites
+├── supabase/
+│   ├── migrations/         schema, RLS and RPC functions
+│   └── seed/               development data
+└── docs/                   API, database, design system and progress
+```
+
+---
 
 ## Documentation
 
-- [Structure](/docs/STRUCTURE.md)
-- [Team Ownership](/docs/OWNERSHIP.md)
-- [Database](/docs/DATABASE.md)
-- [API](/docs/API.md)
-- [Progress](/docs/PROGRESS.md)
+| Document | Contents |
+| --- | --- |
+| [API](docs/API.md) | Endpoints, request and response shapes, error codes |
+| [Database](docs/DATABASE.md) | Schema, migrations and functions |
+| [Design system](docs/DESIGN_SYSTEM.md) | Colors, type, spacing and UI rules |
+| [Structure](docs/STRUCTURE.md) | Folder conventions |
+| [Ownership](docs/OWNERSHIP.md) | Who owns which folders |
+| [Progress](docs/PROGRESS.md) | Checklist and changelog |
+| [Deployment](docs/DEPLOYMENT_CHECKLIST.md) | Release steps |
+
+---
+
+## Academic context
+
+Built for **IT 314** under the **Business Analytics** track, with System Management as a secondary fit.
+
+| Criteria | Points | How MESA addresses it |
+| --- | :---: | --- |
+| Website functionality | 30 | Working ordering, payment, kitchen, dashboard and AI, with error handling |
+| Design, usability, responsiveness | 20 | Mobile-first customer UI, tablet POS and kitchen, desktop owner pages |
+| Creativity and innovation | 15 | QR ordering plus AI insights and forecasting |
+| Relevance to track | 15 | KPIs, profit analysis, forecasting and menu engineering |
+| Technical implementation | 10 | React, Node/Express, PostgreSQL, documented repository |
+| Presentation and demo | 10 | Live QR scan, cashier confirmation, kitchen update, AI insight |
+
+<details>
+<summary><b>Scope and future work</b></summary>
+
+<br />
+
+| In scope | Phase 2 |
+| --- | --- |
+| Table QR menu, cart, order QR | Online payment gateway (e.g. PayMongo) |
+| Cashier POS (cash and counter GCash) | Supplier and ingredient costing |
+| Kitchen display | Multi-branch support |
+| Real-time order tracking | Offline mode |
+| Owner dashboard and analytics | Voice and image input |
+| AI insights and forecasting | |
+| Item cost and gross profit | |
+| Menu, table, and staff management | |
+| Seed data for demo | |
+
+</details>
+
+---
+
+## Team
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://github.com/ChadBojelador"><img src="https://github.com/ChadBojelador.png?size=160" width="96" alt="Chad Bojelador" /></a>
+      <br /><b>Chad Bojelador</b>
+      <br /><sub>Full Stack &amp; AI Engineer</sub>
+      <br /><a href="https://github.com/ChadBojelador">@ChadBojelador</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://github.com/BensonRicohermoso"><img src="https://github.com/BensonRicohermoso.png?size=160" width="96" alt="Benson Ricohermoso" /></a>
+      <br /><b>Benson Ricohermoso</b>
+      <br /><sub>Full Stack &amp; AI Engineer</sub>
+      <br /><a href="https://github.com/BensonRicohermoso">@BensonRicohermoso</a>
+    </td>
+    <td align="center" width="33%">
+      <img src="https://img.shields.io/badge/DF-111111?style=for-the-badge" height="96" alt="Dan Fajarda" />
+      <br /><b>Dan Fajarda</b>
+      <br /><sub>UI/UX &amp; Business Analyst</sub>
+    </td>
+  </tr>
+</table>
+
+<div align="center">
+<br />
+<sub>MESA · Menu, Electronic Ordering, Service, and Analytics · 2026</sub>
+</div>
