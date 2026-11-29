@@ -22,6 +22,10 @@
 
 | 13 | `20261128100000_fix_staff_pin_regex.sql` | Fix double-escaped regex and include `extensions` in `search_path` for `verify_staff_pin` and `set_staff_pin`. | Antigravity | 2026-11-28 | Pending | — |
 
+| 14 | `20261129100000_cashier_kitchen_realtime.sql` | Record cashier scan time in `confirm_order_payment`, lock lifecycle RPCs to the service role, and publish `orders` to Supabase Realtime for active staff. | Claude | 2026-11-29 | Pending | — |
+
+| 15 | `20261129120000_customer_order_tracking_broadcast.sql` | Broadcast order status changes on a per-order Realtime topic (`order-tracking:<sha256 of tracking token>`) so the customer tracking page updates live. | Claude | 2026-11-29 | Pending | — |
+
 ## Seed Data
 
 | File name | Purpose | Date applied | Environment | Safe to re-run |
