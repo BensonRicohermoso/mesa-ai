@@ -131,6 +131,10 @@ export async function createOrder(validated) {
 
 // Fetch an order by reference and return only customer-safe fields.
 export async function getOrderByReference(orderRef, trackingToken) {
+  // Release overdue unpaid orders first, so the phone never shows a stale "Pending".
+  const { error: expiryError } = await supabase.rpc("expire_unpaid_orders");
+  if (expiryError) throw expiryError;
+
   const { data, error } = await supabase
     .from("orders")
     .select(

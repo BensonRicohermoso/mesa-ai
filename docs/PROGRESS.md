@@ -1,8 +1,8 @@
 # MESA-AI Progress
 
-**Last updated:** 2026-11-29
+**Last updated:** 2026-11-30
 
-MESA-AI currently has the repository structure, Supabase setup, fourteen applied database migrations, a development menu-and-table seed, and a fully tested customer ordering API for menu lookup, table lookup, order creation, idempotency, validation failures, and order retrieval. Customer UI and the remaining fulfillment, analytics, management, and deployment work are still ahead.
+Every role's screens are built: customer ordering and live tracking, cashier POS, kitchen display, and the owner workspace (dashboard, reports, menu, tables, staff, AI Advisor, Planning). None of it has had a full end-to-end run against the live Supabase project yet. Remaining work is listed under Next Up; the 2026-11-29 audit has the full list.
 
 ## Summary
 
@@ -11,13 +11,14 @@ MESA-AI currently has the repository structure, Supabase setup, fourteen applied
 | Setup | Done |
 | Database | Done |
 | Ordering API | Done |
-| Customer UI | Not started |
-| Cashier POS | Done (unverified against live DB) |
+| Customer UI | Done (unverified against live DB) |
+| Cashier POS | Done except cancel and printed receipt (unverified against live DB) |
 | Kitchen Display | Done (unverified against live DB) |
-| Order tracking | Not started |
+| Order tracking | Done (live broadcast unverified) |
+| Unpaid order expiry | Done (server job every minute) |
 | Analytics functions | Done |
-| Auth and management (Dev 2) | In progress |
-| Dashboard and AI (Dev 2) | In progress |
+| Auth and management (Dev 2) | Done |
+| Dashboard and AI (Dev 2) | Done (Planning setup screens partial) |
 | QA and seed scenarios (Member 3) | In progress |
 | Deployment | Not started |
 | Documentation and presentation | In progress |
@@ -26,17 +27,20 @@ MESA-AI currently has the repository structure, Supabase setup, fourteen applied
 
 - [x] Folder structure and repo setup
 - [x] Supabase setup and connection
-- [x] Database migrations (all 14 in `supabase/migrations/` applied; verified 2026-11-29)
+- [x] Database migrations (see `docs/DATABASE.md` for each one's status)
 - [x] Dev seed (menu and tables)
 - [x] Order API: POST `/api/orders`, GET menu, GET table, GET order by ref
-- [ ] Customer menu and cart UI
-- [ ] Order confirmation page with order QR
+- [x] Customer menu and cart UI
+- [x] Order confirmation page with order QR
 - [x] Cashier API and POS (scan QR, cash and GCash, handling time)
 - [x] Supabase Realtime and Kitchen Display
-- [ ] Customer order tracking (live)
-- [ ] Auto-expire unpaid orders job
+- [x] Customer order tracking (live)
+- [x] Auto-expire unpaid orders job
+- [ ] Cashier cancel of an unpaid order
+- [ ] Printable receipt
 - [x] Analytics functions (sales, gross profit, peak hours, cashier metrics, kitchen performance)
-- [ ] Polish: estimated wait time, add-on suggestions, error handling
+- [x] Estimated wait time
+- [ ] Polish: add-on suggestions (optional)
 
 ## Developer 2 Checklist — Management, Dashboard & AI
 
@@ -82,7 +86,11 @@ MESA-AI currently has the repository structure, Supabase setup, fourteen applied
 
 ## Next Up
 
-Customer menu and cart UI at `/t/:tableCode`.
+1. Rotate the staff passwords and PINs that were committed in the old `docs/STAFF_CREDENTIALS.md`.
+2. Apply migration `20261201100000_revoke_public_execute_on_definer_functions.sql`, then run `supabase/checks/migration_status.sql` and update `docs/DATABASE.md`.
+3. Cashier cancel for unpaid orders.
+4. Live end-to-end run on a phone and tablet against the real project.
+5. Planning setup screens for suppliers, stock counts and planning events.
 
 ## Key Dates
 
@@ -90,6 +98,16 @@ Customer menu and cart UI at `/t/:tableCode`.
 - Google Sheet submission: December 5, 2026
 
 ## Changelog
+
+### 2026-11-30
+
+- Security: `GET /api/auth/staff` and `POST /api/auth/pin-switch` now require a signed-in terminal, and a switch must name the staff member, so wrong PINs always count toward that account's lockout.
+- Security: migration `20261201100000` revokes `anon`/`authenticated` execute on the PIN and recipe `SECURITY DEFINER` functions. Staff passwords and PINs were removed from the docs and the live API scripts, which now read them from `TEST_*` environment variables.
+- Unpaid orders now expire every minute from a server job, and before a customer's order lookup.
+- Fixed the Planning "Setup needed" links (they threw a `ReferenceError`) and turned on oxlint `no-undef`.
+- Owner analytics errors no longer say the endpoints are "pending Dev 1 integration".
+- `npm test` in `server/` runs every unit test without Supabase credentials.
+- Docs: added `docs/SCOPE.md` (the original specification) and `.env.example` files, auth and management endpoints in `docs/API.md`, and a corrected migration log; removed `docs/STAFF_CREDENTIALS.md` and the Vite template `client/README.md`.
 
 ### 2026-11-29
 
@@ -110,7 +128,7 @@ Customer menu and cart UI at `/t/:tableCode`.
 - Added `002_dev_inventory_advisor_fixture.sql`, a repeatable DEV-only fixture with suppliers, ingredients, recipes, physical counts, wastage, 12 weeks of paid history, and promotion/closure events.
 - Added `docs/INVENTORY_ADVISOR_RELEASE.md` with setup order, manual verification, production gate, and monitoring guidance.
 
-- Combined all planned AI work into `feature/dev2-ai` and documented the architecture, API contracts, and risk mitigations in `docs/AI_PLAN.md` and `docs/API.md`.
+- Combined all planned AI work into `feature/dev2-ai` and documented the API contracts in `docs/API.md`.
 - Implemented the server-only Gemini REST client (`server/src/modules/ai/gemini.client.js`) using `GEMINI_API_KEY` and configurable `GEMINI_MODEL` (`gemini-2.5-flash` default) with `12s` timeout and JSON fence cleanup.
 - Implemented `/api/ai` endpoints (`GET /status`, `POST /briefing`, `POST /forecast`, `POST /qna`) in `server/src/modules/ai/` with `admin` RBAC, per-staff rate limiting (30 req/min), bounded TTL + in-flight deduplication cache, backend anomaly/forecast math, Q&A bounds, and deterministic fallbacks.
 - Added `client/src/shared/api/aiApi.js` and the `06 · AI Advisor` tab (`client/src/features/owner/components/AiAdvisor.jsx`) with `Verified Backend Metrics` vs `AI Interpretation` separation, `Gemini Live` / `Fallback Mode` badges, `Preview` fixture support, and bounded Q&A.
@@ -154,7 +172,7 @@ Customer menu and cart UI at `/t/:tableCode`.
 - Implemented the 6-Hour Shift POS Lifecycle: hard 6-hour shift expiration, proactive token refresh interceptor, and 10-minute inactivity auto-lock screen.
 - Implemented Quick PIN-based Staff Switching (`/api/auth/pin-switch`) with 4-digit tactile touch numpad UI.
 - Provisioned and verified active staff accounts (`Admin`, `Cashier`, `Kitchen Staff`) in Supabase Auth and `staff_profiles`.
-- Created documentation in `docs/STAFF_CREDENTIALS.md`.
+- Documented the shift, lock and PIN workflow (now in the Staff authentication section of `docs/API.md`).
 - Redesigned the UI and established project-wide Modern Monochrome Luxury Editorial design standards in `docs/DESIGN_SYSTEM.md`.
 
 ## How to Update This File

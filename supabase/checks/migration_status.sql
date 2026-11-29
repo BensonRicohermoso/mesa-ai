@@ -1,6 +1,7 @@
 /*
 check: migration_status.sql
-purpose: Read-only check of which migrations after 20261122100600 are applied.
+purpose: Read-only check of which migrations after 20261122100600 are applied
+         (20261124100000 through 20261201100000).
          Paste into the Supabase SQL Editor and run. It changes nothing.
          Each row looks for an object that only exists once that migration ran.
 */
@@ -28,6 +29,22 @@ FROM (
     (7, '20261128100000_fix_staff_pin_regex',
       EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
               WHERE n.nspname = 'public' AND p.proname = 'verify_staff_pin'
-                AND array_to_string(p.proconfig, ',') LIKE '%extensions%'))
+                AND array_to_string(p.proconfig, ',') LIKE '%extensions%')),
+    (8, '20261129100000_cashier_kitchen_realtime',
+      EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+              WHERE n.nspname = 'public' AND p.proname = 'confirm_order_payment'
+                AND pg_get_function_identity_arguments(p.oid) LIKE '%p_scanned_at%')),
+    (9, '20261129120000_customer_order_tracking_broadcast',
+      EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'orders_broadcast_tracking_change')),
+    (10, '20261130100000_menu_images_bucket',
+      EXISTS (SELECT 1 FROM storage.buckets WHERE id = 'menu-images')),
+    (11, '20261130110000_staff_photos',
+      EXISTS (SELECT 1 FROM information_schema.columns
+              WHERE table_schema = 'public' AND table_name = 'staff_profiles' AND column_name = 'photo_url')),
+    (12, '20261201100000_revoke_public_execute_on_definer_functions',
+      NOT has_function_privilege('anon', 'public.set_staff_pin(uuid, text)', 'EXECUTE')
+      AND NOT has_function_privilege('authenticated', 'public.set_staff_pin(uuid, text)', 'EXECUTE')
+      AND NOT has_function_privilege('anon', 'public.verify_staff_pin(text, uuid, inet)', 'EXECUTE')
+      AND NOT has_function_privilege('anon', 'public.replace_menu_item_recipe(uuid, jsonb)', 'EXECUTE'))
 ) AS checks(sort_order, migration, applied)
 ORDER BY sort_order;

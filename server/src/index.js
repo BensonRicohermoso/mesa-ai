@@ -17,6 +17,7 @@ import inventoryRoutes from "./modules/inventory/inventory.routes.js";
 import advisorRoutes from "./modules/advisor/planning-events.routes.js";
 import analyticsRoutes from "./modules/analytics/analytics.routes.js";
 import { requestLogger } from "./middleware/observability.js";
+import { startExpiryJob } from "./jobs/expire-unpaid-orders.job.js";
 import {
   errorHandler,
   notFoundHandler,
@@ -65,4 +66,5 @@ app.use(errorHandler);
 
 app.listen(env.PORT, () => {
   console.log(`Server listening on port ${env.PORT}`);
+  startExpiryJob();
 });
