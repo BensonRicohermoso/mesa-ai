@@ -347,13 +347,22 @@ export function MenuManagement() {
                     className={`item-card ${!item.isActive ? 'item-card--archived' : ''}`}
                   >
                     <div className="item-card-body">
-                      {item.imageUrl && (
+                      {item.imageUrl ? (
                         <img
                           src={item.imageUrl}
                           alt={item.name}
                           className="item-thumb"
                           loading="lazy"
                         />
+                      ) : (
+                        <button
+                          type="button"
+                          className="item-thumb item-thumb--empty"
+                          onClick={() => openEditItem(item)}
+                          aria-label={`Add a photo for ${item.name}`}
+                        >
+                          Add photo
+                        </button>
                       )}
                       <div className="item-card-content">
                         <div className="item-card-header">

@@ -139,14 +139,14 @@
 
 .cx-item {
   display: grid;
-  grid-template-columns: 5.25rem 1fr;
+  grid-template-columns: 6.5rem 1fr;
   gap: 1rem;
   padding: 1.1rem 0;
   border-bottom: 1px solid var(--light-gray);
 }
 .cx-item-media {
-  width: 5.25rem;
-  height: 5.25rem;
+  width: 6.5rem;
+  height: 6.5rem;
   display: grid;
   place-items: center;
   background: var(--white);
@@ -252,7 +252,21 @@
 
 .cx-lines { list-style: none; margin: 0; padding: 0; }
 .cx-line { padding: 1rem 0; border-bottom: 1px solid var(--light-gray); }
-.cx-line-main { display: flex; justify-content: space-between; gap: 1rem; }
+.cx-line-main { display: flex; justify-content: space-between; gap: 0.85rem; }
+.cx-line-info { flex: 1; min-width: 0; }
+.cx-line-media {
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--off-white);
+  border: 1px solid var(--light-gray);
+}
+.cx-line-media img { width: 100%; height: 100%; object-fit: cover; }
+.cx-line-media span { font-family: var(--font-serif); font-size: 1.4rem; font-style: italic; color: var(--muted-gray); }
+.cx-item-media.has-photo { border-color: transparent; background: var(--light-gray); }
 .cx-line-name { margin: 0; font-size: 0.92rem; font-weight: 600; }
 .cx-line-meta { margin: 0.25rem 0 0; font-size: 0.75rem; color: var(--muted-gray); }
 .cx-line-side { display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; }
@@ -345,3 +359,8 @@
 .cx-order-actions { margin-top: 2rem; display: flex; justify-content: center; }
 .cx-order-actions .primary-button,
 .cx-order-actions .secondary-button { width: 100%; min-height: 3.2rem; }
+
+@media (min-width: 480px) {
+  .cx-item { grid-template-columns: 8rem 1fr; }
+  .cx-item-media { width: 8rem; height: 8rem; }
+}

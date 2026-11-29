@@ -143,6 +143,26 @@ Returns the same customer-safe order shape plus status timestamps.
 
 **Error:** `404 ORDER_NOT_FOUND`
 
+## POST `/api/menu/images` (admin) — **Not yet tested against Supabase**
+
+Uploads one menu item photo to the public `menu-images` Storage bucket (migration `20261130100000_menu_images_bucket.sql`). The client resizes photos to at most 1200 px before sending.
+
+Request:
+
+```json
+{ "dataUrl": "data:image/jpeg;base64,/9j/4AAQ..." }
+```
+
+Rules: JPEG, PNG or WebP only; at most 3 MB after decoding; the bytes must match the declared type. The route accepts bodies up to 5 MB.
+
+Response `201`:
+
+```json
+{ "imageUrl": "https://<project>.supabase.co/storage/v1/object/public/menu-images/items/<uuid>.jpg", "path": "items/<uuid>.jpg" }
+```
+
+Save `imageUrl` on the item with `POST /api/menu/items` or `PUT /api/menu/items/:id`. Errors: `400 VALIDATION_ERROR`, `503 STORAGE_NOT_READY` (bucket missing), `502 IMAGE_UPLOAD_FAILED`.
+
 ## Error Shape
 
 ```json

@@ -22,6 +22,10 @@
 
 | 13 | `20261128100000_fix_staff_pin_regex.sql` | Fix double-escaped regex and include `extensions` in `search_path` for `verify_staff_pin` and `set_staff_pin`. | Antigravity | 2026-11-28 | Pending | — |
 
+| 14 | `20261129100000_cashier_kitchen_realtime.sql` | Cashier/kitchen realtime support and `confirm_order_payment` with `p_scanned_at`. | Claude | 2026-11-29 | Pending | — |
+
+| 15 | `20261130100000_menu_images_bucket.sql` | Create the public `menu-images` Storage bucket (3 MB, JPEG/PNG/WebP) for menu item photos. | Claude | 2026-11-30 | Pending | — |
+
 ## Seed Data
 
 | File name | Purpose | Date applied | Environment | Safe to re-run |
