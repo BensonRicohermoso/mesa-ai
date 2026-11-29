@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { getTrackedOrder } from '../../../shared/api/customerApi.js'
 import { QrCodeSvg } from '../../../shared/components/QrCodeSvg.jsx'
@@ -10,8 +10,12 @@ import {
   TERMINAL_STATUSES,
   TRACKING_STEPS,
 } from '../orderStatus.js'
+import { subscribeToOrderTracking } from '../trackingRealtime.js'
 
+// Poll every 5s without realtime. While the live channel is up, a slow safety
+// poll covers any missed broadcast.
 const POLL_MS = 5000
+const LIVE_SAFETY_POLL_MS = 30000
 
 function formatCountdown(ms) {
   const totalSeconds = Math.max(0, Math.floor(ms / 1000))
@@ -26,41 +30,80 @@ export function OrderTracker({ tableLabel, orderRef, trackingToken, onBackToMenu
   const [error, setError] = useState(null)
   const [now, setNow] = useState(() => Date.now())
 
+  const [liveStatus, setLiveStatus] = useState('polling')
+  const liveRef = useRef(false)
+  const pollNowRef = useRef(() => {})
+
   const isTerminal = order ? TERMINAL_STATUSES.has(order.orderStatus) : false
+  const realtimeTopic = order?.realtimeTopic || null
 
   useEffect(() => {
     let cancelled = false
     let timer = null
+    let stopped = false
 
     async function poll() {
+      window.clearTimeout(timer)
+      if (stopped) return
       try {
         const next = await getTrackedOrder(orderRef, trackingToken)
         if (cancelled) return
         setOrder(next)
         setError(null)
-        if (TERMINAL_STATUSES.has(next.orderStatus)) return
+        if (TERMINAL_STATUSES.has(next.orderStatus)) {
+          stopped = true
+          return
+        }
       } catch (err) {
         if (cancelled) return
         setError(err)
-        if (err.status === 403 || err.status === 404) return
+        if (err.status === 403 || err.status === 404) {
+          stopped = true
+          return
+        }
       }
-      timer = window.setTimeout(poll, document.hidden ? POLL_MS * 3 : POLL_MS)
+      const base = liveRef.current ? LIVE_SAFETY_POLL_MS : POLL_MS
+      timer = window.setTimeout(poll, document.hidden ? base * 3 : base)
     }
 
+    pollNowRef.current = () => {
+      if (!cancelled) poll()
+    }
     poll()
     function handleVisible() {
-      if (!document.hidden && !cancelled) {
-        window.clearTimeout(timer)
-        poll()
-      }
+      if (!document.hidden && !cancelled) poll()
     }
     document.addEventListener('visibilitychange', handleVisible)
     return () => {
       cancelled = true
       window.clearTimeout(timer)
+      pollNowRef.current = () => {}
       document.removeEventListener('visibilitychange', handleVisible)
     }
   }, [orderRef, trackingToken])
+
+  // Live updates: a status broadcast triggers an immediate refetch. Without
+  // realtime config, or if the channel drops, the 5s polling above carries on.
+  useEffect(() => {
+    if (!realtimeTopic || isTerminal) return undefined
+    const unsubscribe = subscribeToOrderTracking(realtimeTopic, {
+      onChange: () => pollNowRef.current(),
+      onStatus: (nextStatus) => {
+        const wasLive = liveRef.current
+        liveRef.current = nextStatus === 'live'
+        setLiveStatus(nextStatus)
+        // Catch anything that changed while connecting, and speed polling
+        // back up straight away when the channel drops.
+        if (liveRef.current !== wasLive) pollNowRef.current()
+      },
+    })
+    if (!unsubscribe) return undefined
+    return () => {
+      unsubscribe()
+      liveRef.current = false
+      setLiveStatus('polling')
+    }
+  }, [realtimeTopic, isTerminal])
 
   // Tick once a second for the payment countdown and wait estimate.
   useEffect(() => {
@@ -145,6 +188,11 @@ export function OrderTracker({ tableLabel, orderRef, trackingToken, onBackToMenu
             </p>
           )}
           {!isPending && <p className="cx-ref-small">{order.orderRef}</p>}
+          {!isTerminal && (
+            <p className="cx-fine" data-live={liveStatus}>
+              {liveStatus === 'live' ? 'Live updates on' : 'Checking for updates every few seconds'}
+            </p>
+          )}
         </section>
       )}
 

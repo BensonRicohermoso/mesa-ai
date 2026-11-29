@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { supabase } from "../../config/supabase.js";
 import { env } from "../../config/server-config.js";
 
@@ -5,6 +6,12 @@ import { env } from "../../config/server-config.js";
 function toNumber(value) {
   if (value === null || value === undefined) return 0;
   return Number(value);
+}
+
+// Realtime broadcast topic for one order's tracking page. It must match the
+// topic built by the orders_broadcast_tracking_change trigger in Postgres.
+export function trackingTopicFor(trackingToken) {
+  return `order-tracking:${createHash("sha256").update(String(trackingToken).toLowerCase()).digest("hex")}`;
 }
 
 // Format a database order without exposing cost or staff data.
@@ -136,12 +143,15 @@ export async function getOrderByReference(orderRef, trackingToken) {
   if (error) throw error;
   if (!data) return null;
 
-  return formatOrder(
-    {
-      ...data,
-      table: data.dining_tables,
-      items: data.order_items,
-    },
-    true
-  );
+  return {
+    ...formatOrder(
+      {
+        ...data,
+        table: data.dining_tables,
+        items: data.order_items,
+      },
+      true
+    ),
+    realtimeTopic: trackingTopicFor(trackingToken),
+  };
 }
