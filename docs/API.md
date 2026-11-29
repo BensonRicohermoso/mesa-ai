@@ -157,9 +157,9 @@ Returns the same customer-safe order shape plus status timestamps.
 
 ---
 
-## Proposed Analytics Endpoints (Pending Dev 1 Implementation)
+## Analytics Endpoints
 
-> These endpoints are **not yet implemented** on the backend. The contract below defines the shapes that the Dev 2 owner dashboard and reports UI consume. Dev 1 owns `server/src/modules/analytics/` and will build these endpoints. Until then, the client UI uses static preview fixtures (`analyticsPreviewData.js`).
+> Implemented in `server/src/modules/analytics/`. All endpoints require an `admin` Bearer token. They read orders, order items, payments, tables, menu items, and staff profiles from Supabase and compute every KPI on the server. The client keeps the static preview fixtures (`analyticsPreviewData.js`) for the Preview toggle only.
 
 **Common query parameters** (all endpoints):
 
@@ -174,7 +174,12 @@ Returns the same customer-safe order shape plus status timestamps.
 **Business rules:**
 - Only orders with `payment_status = 'paid'` and `order_status != 'cancelled'` are included in monetary KPIs.
 - "Gross Profit" = `line_total - (unit_cost × quantity)` per order item. Never use "net profit."
-- All date bucketing uses Asia/Manila timezone (`UTC+8`).
+- All date bucketing uses Asia/Manila timezone (`UTC+8`). An order belongs to the day and hour of its `created_at`.
+- With a `categoryId` filter, an order counts only if it contains an item from that category, and its sales, COGS, and gross profit include only those items.
+- With a `paymentMethod` filter, only orders paid with that method are included.
+- The comparison period is the same number of days immediately before `from`.
+- `deltasPct.grossMarginPct` is the change in **percentage points**; the other deltas are relative percent changes. A delta is `null` when the comparison value is zero.
+- Date ranges are limited to 366 days. Invalid params return `400 VALIDATION_ERROR` (or `400 INVALID_DATE_RANGE` when `from` is after `to`).
 
 ### GET `/api/analytics/summary`
 
@@ -245,6 +250,8 @@ Returns time-bucketed sales series and peak-hour distribution.
 Returns menu performance matrix with BCG-style quadrant classification.
 
 **Additional params:** `limit=N` (top N items), `includeArchived=true`.
+
+Items are sorted by gross profit, highest first. All active menu items are listed, including ones with no sales in range (they use current price and cost for unit gross profit). Archived items appear when they sold in range or when `includeArchived=true`. Items with zero units sold are never classified as popular.
 
 **Quadrant rules:**
 - **Star:** popularity ≥ avg AND unit gross profit ≥ avg
@@ -373,7 +380,7 @@ Returns paginated recent orders for the audit table.
 | --- | --- |
 | `401` | Missing or expired authentication token |
 | `403` | User does not have admin role |
-| `404` / `501` | Analytics module not yet deployed (triggers preview offer in UI) |
+| `404` / `501` | Analytics module not deployed on this server (triggers preview offer in UI) |
 | `400` | Invalid query parameters (bad dates, unknown filter) |
 | `500` | Unexpected server error |
 
@@ -452,4 +459,4 @@ Owner-only Q&A grounded in verified metrics. Validates `question` (required, max
 - `401 AUTH_TOKEN_MISSING` / `AUTH_TOKEN_INVALID`
 - `403 ROLE_FORBIDDEN`
 - `429 RATE_LIMITED`
-- `501 ANALYTICS_NOT_READY` (returned when `sourceMode === "live"` before Dev 1's analytics module is implemented)
+- `501 ANALYTICS_NOT_READY` (only when the AI service is created without an analytics adapter, as in unit tests; the server wires in the live analytics module)

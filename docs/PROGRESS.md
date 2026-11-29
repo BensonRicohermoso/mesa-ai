@@ -1,6 +1,6 @@
 # MESA-AI Progress
 
-**Last updated:** 2026-11-27
+**Last updated:** 2026-11-29
 
 MESA-AI currently has the repository structure, Supabase setup, seven applied database migrations (plus two pending migrations: `20261124100000_staff_pin.sql` and `20261125100000_fix_drinks_category_and_order_check.sql`), a development menu-and-table seed, and a fully tested customer ordering API for menu lookup, table lookup, order creation, idempotency, validation failures, and order retrieval. Customer UI and the remaining fulfillment, analytics, management, and deployment work are still ahead.
 
@@ -15,7 +15,7 @@ MESA-AI currently has the repository structure, Supabase setup, seven applied da
 | Cashier POS | Not started |
 | Kitchen Display | Not started |
 | Order tracking | Not started |
-| Analytics functions | Not started |
+| Analytics functions | Done |
 | Auth and management (Dev 2) | In progress |
 | Dashboard and AI (Dev 2) | In progress |
 | QA and seed scenarios (Member 3) | In progress |
@@ -35,7 +35,7 @@ MESA-AI currently has the repository structure, Supabase setup, seven applied da
 - [ ] Socket.IO and Kitchen Display
 - [ ] Customer order tracking (live)
 - [ ] Auto-expire unpaid orders job
-- [ ] Analytics functions (sales, gross profit, peak hours, cashier metrics, kitchen performance)
+- [x] Analytics functions (sales, gross profit, peak hours, cashier metrics, kitchen performance)
 - [ ] Polish: estimated wait time, add-on suggestions, error handling
 
 ## Developer 2 Checklist — Management, Dashboard & AI
@@ -61,10 +61,10 @@ MESA-AI currently has the repository structure, Supabase setup, seven applied da
 
 - [x] Owner dashboard: date filters, KPI cards, sales/peak-hour charts, top items, recent orders, and responsive states.
 - [x] Analytics and reports UI: comparisons, menu engineering, performance views, filters, exports, empty/error states.
-- [x] Consume Dev 1 analytics APIs; do not duplicate analytics calculations in Dev 2 code. _(Live API integration pending Dev 1; preview fixtures available via toggle.)_
+- [x] Consume Dev 1 analytics APIs; do not duplicate analytics calculations in Dev 2 code. _(Live API available as of 2026-11-29; preview fixtures still available via toggle.)_
 - [x] Use only **gross profit** and **gross margin** terminology.
 
-### Gemini and AI features — Done (Live analytics integration pending Dev 1)
+### Gemini and AI features — Done
 
 - [x] Gemini server integration using `GEMINI_API_KEY`; never expose the key to the client.
 - [x] Daily briefing and anomaly alerts with verified backend metrics and a demo fallback.
@@ -90,6 +90,13 @@ Customer menu and cart UI at `/t/:tableCode`.
 - Google Sheet submission: December 5, 2026
 
 ## Changelog
+
+### 2026-11-29
+
+- Implemented the five admin-only analytics endpoints (`/api/analytics/summary`, `/trends`, `/menu-engineering`, `/performance`, `/recent-orders`) over real Supabase order data, matching the contract in `docs/API.md`. The owner dashboard and Analytics & Reports tabs now load live data by default.
+- Connected the AI Advisor (`/api/ai/briefing`, `/forecast`, `/qna`) to live analytics, so Live mode no longer returns `501 ANALYTICS_NOT_READY`.
+- Added `server/tests/analytics.test.js` (10 tests with fixture data and a stubbed Supabase client).
+- Added `supabase/checks/migration_status.sql`, a read-only query that shows which post-11-22 migrations are applied. Migration statuses in `docs/DATABASE.md` are still Unverified until it is run.
 
 ### 2026-11-27
 
