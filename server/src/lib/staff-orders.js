@@ -22,7 +22,7 @@ function toNumber(value) {
 
 // Columns staff screens need; costs, idempotency keys and tracking tokens are left out.
 export const STAFF_ORDER_COLUMNS =
-  "order_ref,order_status,payment_status,subtotal,total,customer_notes,expires_at,created_at,confirmed_at,preparing_at,ready_at,completed_at,dining_tables(table_code,label),order_items(item_name,quantity,unit_price,line_total,notes)";
+  "order_ref,order_status,payment_status,subtotal,total,customer_notes,expires_at,created_at,confirmed_at,preparing_at,ready_at,completed_at,cancelled_at,cancel_reason,dining_tables(table_code,label),order_items(item_name,quantity,unit_price,line_total,notes)";
 
 export function formatStaffOrder(row) {
   const table = row.dining_tables || {};
@@ -39,6 +39,8 @@ export function formatStaffOrder(row) {
     preparingAt: row.preparing_at ?? null,
     readyAt: row.ready_at ?? null,
     completedAt: row.completed_at ?? null,
+    cancelledAt: row.cancelled_at ?? null,
+    cancelReason: row.cancel_reason ?? null,
     table: { code: table.table_code ?? null, label: table.label ?? null },
     items: (row.order_items || []).map((item) => ({
       name: item.item_name,

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
-import { getTrackedOrder } from '../../../shared/api/customerApi.js'
+import { cancelTrackedOrder, getTrackedOrder } from '../../../shared/api/customerApi.js'
 import { QrCodeSvg } from '../../../shared/components/QrCodeSvg.jsx'
 import {
   describeStatus,
@@ -29,6 +29,8 @@ export function OrderTracker({ tableLabel, orderRef, trackingToken, onBackToMenu
   const [order, setOrder] = useState(null)
   const [error, setError] = useState(null)
   const [now, setNow] = useState(() => Date.now())
+  const [cancelStep, setCancelStep] = useState('idle') // idle | confirming | sending
+  const [cancelError, setCancelError] = useState('')
 
   const [liveStatus, setLiveStatus] = useState('polling')
   const liveRef = useRef(false)
@@ -112,6 +114,21 @@ export function OrderTracker({ tableLabel, orderRef, trackingToken, onBackToMenu
     return () => window.clearInterval(id)
   }, [isTerminal])
 
+  async function handleCancel() {
+    setCancelError('')
+    setCancelStep('sending')
+    try {
+      const result = await cancelTrackedOrder(orderRef, trackingToken)
+      setOrder((current) => (current ? { ...current, orderStatus: result.orderStatus, cancelledAt: result.cancelledAt } : current))
+      setCancelStep('idle')
+    } catch (err) {
+      // Most likely the cashier took payment or the order expired meanwhile.
+      setCancelError(err.status === 409 ? 'This order can no longer be cancelled.' : err.message)
+      setCancelStep('idle')
+      pollNowRef.current()
+    }
+  }
+
   if (!order && error && (error.status === 403 || error.status === 404)) {
     return (
       <main className="cx-shell cx-center">
@@ -165,6 +182,24 @@ export function OrderTracker({ tableLabel, orderRef, trackingToken, onBackToMenu
                 : 'Payment time is up. Checking with the restaurant…'}
             </p>
           )}
+          {cancelStep === 'idle' ? (
+            <button type="button" className="cx-cancel-link" onClick={() => setCancelStep('confirming')}>
+              Cancel this order
+            </button>
+          ) : (
+            <div className="cx-cancel" role="group" aria-labelledby="cx-cancel-title">
+              <p id="cx-cancel-title" className="cx-cancel-title">Cancel this order? You have not paid yet, so nothing is charged.</p>
+              <div className="cx-cancel-actions">
+                <button type="button" className="cx-cancel-confirm" onClick={handleCancel} disabled={cancelStep === 'sending'}>
+                  {cancelStep === 'sending' ? 'Cancelling…' : 'Yes, cancel'}
+                </button>
+                <button type="button" className="secondary-button" onClick={() => setCancelStep('idle')} disabled={cancelStep === 'sending'} autoFocus>
+                  Keep order
+                </button>
+              </div>
+            </div>
+          )}
+          {cancelError && <p className="cx-fine" role="alert">{cancelError}</p>}
         </section>
       )}
 

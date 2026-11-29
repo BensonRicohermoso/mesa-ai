@@ -4,6 +4,7 @@ import {
   getMenu,
   getOrder,
   getTable,
+  postCancelOrder,
   postOrder,
 } from "./orders.controller.js";
 import { validateCreateOrder } from "./orders.validators.js";
@@ -25,5 +26,6 @@ router.get("/customer/tables/:tableCode", publicOrderLimiter, getTable);
 router.get("/customer/menu", publicOrderLimiter, getMenu);
 router.post("/orders", publicOrderLimiter, validateCreateOrderMiddleware, postOrder);
 router.get("/orders/:orderRef", publicOrderLimiter, getOrder);
+router.post("/orders/:orderRef/cancel", publicOrderLimiter, postCancelOrder);
 
 export default router;

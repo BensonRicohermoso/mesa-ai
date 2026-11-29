@@ -368,3 +368,55 @@
 .cx-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .cx-theme .theme-toggle-option { min-width: 3rem; padding: 0 0.6rem; }
 .cx-qr { background: #ffffff; }
+
+/* Customer cancel before payment: a quiet link, then a two-button confirm. */
+.cx-cancel-link {
+  margin-top: 1rem;
+  min-height: var(--tap-min);
+  padding: 0 0.5rem;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--danger);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.cx-cancel {
+  margin-top: 1rem;
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.cx-cancel-title {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.cx-cancel-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.cx-cancel-actions button {
+  min-height: 3rem;
+}
+
+.cx-cancel-confirm {
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: var(--danger);
+  border: 1px solid var(--danger);
+  cursor: pointer;
+}
+
+.cx-cancel-confirm:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
