@@ -212,6 +212,8 @@ npm install --prefix client
 
 ### 2. Configure environment
 
+Copy `server/.env.example` to `server/.env` and `client/.env.example` to `client/.env`, then fill in your Supabase project values.
+
 `server/.env`
 
 ```env
@@ -235,7 +237,9 @@ VITE_SUPABASE_PUBLISHABLE_KEY=   # publishable key only, for live order updates
 
 ### 3. Set up the database
 
-Apply the SQL files in [`supabase/migrations/`](supabase/migrations) in order, then the development seeds in [`supabase/seed/`](supabase/seed). See [DATABASE.md](docs/DATABASE.md) for details.
+Apply the SQL files in [`supabase/migrations/`](supabase/migrations) in order, then the development seeds in [`supabase/seed/`](supabase/seed). Run [`supabase/checks/migration_status.sql`](supabase/checks/migration_status.sql) to confirm every migration is applied. See [DATABASE.md](docs/DATABASE.md) for details.
+
+Create staff accounts in Supabase Auth for your own environment and set each one's PIN from the owner Staff page. Never commit passwords or PINs.
 
 ### 4. Run
 
@@ -256,11 +260,15 @@ npm run dev --prefix client   # web app at http://localhost:5173
 
 ```bash
 cd server
-npm run test:critical      # order and payment rules
-npm run test:fulfillment   # cashier and kitchen flow
-npm run test:analytics     # analytics functions
-node --test tests/         # everything
+npm test                   # every server unit test (no Supabase needed)
+npm run test:critical      # order and payment rules only
+
+cd ../client
+npm run lint
+node --test tests/analytics.test.mjs
 ```
+
+`server/tests/menu.test.js`, `staff.test.js` and `tables.test.js` are live API scripts, not unit tests. They change real data and need `TEST_*` logins in `server/.env`; run them only against a development project.
 
 ---
 
@@ -287,6 +295,7 @@ mesa-ai/
 
 | Document | Contents |
 | --- | --- |
+| [Scope](docs/SCOPE.md) | Original requirements, use cases and business rules |
 | [API](docs/API.md) | Endpoints, request and response shapes, error codes |
 | [Database](docs/DATABASE.md) | Schema, migrations and functions |
 | [Design system](docs/DESIGN_SYSTEM.md) | Colors, type, spacing and UI rules |

@@ -18,18 +18,13 @@
 | 12 | `20261127110000_inventory_recipe_replacement.sql` | Add atomic recipe replacement RPC with active-ingredient validation. | Codex | 2026-11-27 | Applied | Verified 2026-11-29 |
 | 13 | `20261127120000_inventory_consumption_snapshots.sql` | Create `order_item_ingredient_consumptions` for per-order ingredient consumption snapshots. | Codex | 2026-11-27 | Applied | Verified 2026-11-29 |
 | 14 | `20261128100000_fix_staff_pin_regex.sql` | Fix double-escaped regex and include `extensions` in `search_path` for `verify_staff_pin` and `set_staff_pin`. | Antigravity | 2026-11-28 | Applied | Verified 2026-11-29 |
+| 15 | `20261129100000_cashier_kitchen_realtime.sql` | Record cashier scan time in `confirm_order_payment` (new `p_scanned_at` signature), lock the payment and lifecycle RPCs to the service role, and publish `orders` to Supabase Realtime for active staff. | Claude | 2026-11-29 | Applied (reported by chad) | 2026-11-29 |
+| 16 | `20261129120000_customer_order_tracking_broadcast.sql` | Broadcast order status changes on a per-order Realtime topic (`order-tracking:<sha256 of tracking token>`) so the customer tracking page updates live. | Claude | 2026-11-29 | Unconfirmed | — |
+| 17 | `20261130100000_menu_images_bucket.sql` | Create the public `menu-images` Storage bucket (3 MB, JPEG/PNG/WebP) for menu item photos. | Claude | 2026-11-30 | Applied | 2026-11-30 |
+| 18 | `20261130110000_staff_photos.sql` | Add `staff_profiles.photo_url` and the public `staff-photos` Storage bucket (3 MB, JPEG/PNG/WebP). | Claude | 2026-11-30 | Unconfirmed | — |
+| 19 | `20261201100000_revoke_public_execute_on_definer_functions.sql` | Revoke `anon` and `authenticated` execute on `set_staff_pin`, `verify_staff_pin`, `replace_menu_item_recipe` and the consumption snapshot trigger function, so only the Express API can call them. | Claude | 2026-12-01 | Pending | — |
 
-Migrations 8–14 were confirmed applied on 2026-11-29 with `supabase/checks/migration_status.sql`; their exact application dates were not recorded.
-
-| 14 | `20261129100000_cashier_kitchen_realtime.sql` | Cashier/kitchen realtime support and `confirm_order_payment` with `p_scanned_at`. | Claude | 2026-11-29 | Pending | — |
-
-| 15 | `20261130100000_menu_images_bucket.sql` | Create the public `menu-images` Storage bucket (3 MB, JPEG/PNG/WebP) for menu item photos. | Claude | 2026-11-30 | Applied | 2026-11-30 |
-
-| 16 | `20261130110000_staff_photos.sql` | Add `staff_profiles.photo_url` and the public `staff-photos` Storage bucket (3 MB, JPEG/PNG/WebP). | Claude | 2026-11-30 | Pending | — |
-
-| 14 | `20261129100000_cashier_kitchen_realtime.sql` | Record cashier scan time in `confirm_order_payment`, lock lifecycle RPCs to the service role, and publish `orders` to Supabase Realtime for active staff. | Claude | 2026-11-29 | Pending | — |
-
-| 15 | `20261129120000_customer_order_tracking_broadcast.sql` | Broadcast order status changes on a per-order Realtime topic (`order-tracking:<sha256 of tracking token>`) so the customer tracking page updates live. | Claude | 2026-11-29 | Pending | — |
+Migrations 8–14 were confirmed applied on 2026-11-29 with `supabase/checks/migration_status.sql`; their exact application dates were not recorded. That check now covers migrations 8–19: run it after applying anything and update the Status column from its output. "Unconfirmed" means nobody has run the check since the migration was written.
 
 ## Seed Data
 
@@ -37,7 +32,7 @@ Migrations 8–14 were confirmed applied on 2026-11-29 with `supabase/checks/mig
 | --- | --- | --- | --- | --- |
 | `001_dev_menu_and_tables.sql` | Seed 4 menu categories, 13 menu items, and 10 dining tables. | 2026-11-22 | DEV ONLY | Yes |
 | `002_dev_inventory_advisor_fixture.sql` | Seed realistic Inventory Advisor data after seed 001 and migrations 11–12. | Not applied | DEV ONLY | Yes |
-| `003_dev_staff_photos.sql` | Set demo staff photos (admin Bojelador, cashier, kitchen) to the images in `client/public/staff-photos/`. Run after migration 16. | Not applied | DEV ONLY | Yes |
+| `003_dev_staff_photos.sql` | Set demo staff photos (admin Bojelador, cashier, kitchen) to the images in `client/public/staff-photos/`. Run after migration 18 (`20261130110000_staff_photos.sql`). | Not applied | DEV ONLY | Yes |
 
 Seed data must never be run against production data.
 
@@ -504,6 +499,8 @@ Error codes:
 - `order_status` and `payment_status` are separate columns so fulfillment and payment lifecycles can evolve independently.
 - `idempotency_key` is unique and prevents duplicate customer order submissions.
 - Row Level Security is enabled on every table. The Express backend uses the Supabase service role and enforces application roles itself, while no anon policies are created. Never expose or use the service role key in client code.
+- `SECURITY DEFINER` functions must revoke execute from `PUBLIC, anon, authenticated` by name and grant it to `service_role`. Supabase grants new public-schema functions to `anon` and `authenticated` directly, so revoking from `PUBLIC` alone is not enough.
+- Unpaid orders are expired by `expire_unpaid_orders()`, which the Express server runs every minute (`server/src/jobs/expire-unpaid-orders.job.js`) and before cashier and customer order reads.
 - Gross profit is sales revenue minus the cost snapshots on sold order items. It does not represent net profit.
 - Online payments are represented by `payment_method.online` plus nullable provider fields, allowing future providers without redesigning the core payment schema.
 - Inventory stock is normalized to one base unit per ingredient. Recipes consume that same unit; cross-unit conversion and inventory lots are deliberately deferred.

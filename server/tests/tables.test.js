@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { supabase } from "../src/config/supabase.js";
+import { liveAdmin, liveCashier } from "./live-credentials.js";
 
 const API_URL = process.env.API_URL || "http://localhost:5000/api";
 
@@ -16,7 +17,7 @@ async function runTests() {
     const adminLoginRes = await fetch(`${API_URL}/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: "admin@gmail.com", password: "weareithink" }),
+      body: JSON.stringify(liveAdmin()),
     });
     const adminLogin = await adminLoginRes.json();
     assert.ok(adminLoginRes.ok && adminLogin.accessToken, `Admin login failed: ${JSON.stringify(adminLogin)}`);
@@ -28,7 +29,7 @@ async function runTests() {
     const cashierLoginRes = await fetch(`${API_URL}/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: "cashier@gmail.com", password: "weareithink" }),
+      body: JSON.stringify(liveCashier()),
     });
     const cashierLogin = await cashierLoginRes.json();
     assert.ok(cashierLoginRes.ok && cashierLogin.accessToken, `Cashier login failed: ${JSON.stringify(cashierLogin)}`);

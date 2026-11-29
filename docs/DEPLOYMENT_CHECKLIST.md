@@ -10,6 +10,10 @@
 - [ ] Set `SUPABASE_URL` and `SUPABASE_SECRET_KEY` (or legacy service-role key) only in the server host’s secret store. Never expose either to Vite.
 - [ ] Set `ORDER_EXPIRY_MINUTES`; set `ERROR_MONITOR_WEBHOOK_URL` if a central alerting service is used.
 - [ ] Apply `20261129100000_cashier_kitchen_realtime.sql` before using the cashier POS and kitchen display. It replaces `confirm_order_payment`, so deploy the matching server at the same time.
+- [ ] Apply `20261129120000_customer_order_tracking_broadcast.sql` and keep Realtime "Allow public access" on, so customer phones get live status (they fall back to polling otherwise).
+- [ ] Apply `20261130100000_menu_images_bucket.sql` and `20261130110000_staff_photos.sql` before uploading menu or staff photos (uploads return 503 until then).
+- [ ] Apply `20261201100000_revoke_public_execute_on_definer_functions.sql`, then run `supabase/checks/migration_status.sql`; every row must be `true`.
+- [ ] Create staff accounts per environment and give each a PIN. Never commit passwords or PINs; the repository is public.
 - [ ] Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (or `VITE_SUPABASE_ANON_KEY`) for the client so the cashier and kitchen screens get live updates. Only the public key goes to Vite. Without them the screens fall back to refreshing every 10 seconds.
 - [ ] Start the API once with the production environment: startup must reject missing secrets and a non-HTTPS production client origin.
 
@@ -17,7 +21,7 @@
 
 - [ ] Enable automated Supabase backups/PITR for the production project and record the retention window and restore owner.
 - [ ] Run and document one restore rehearsal into a non-production project before demo day.
-- [ ] Schedule `select public.expire_unpaid_orders();` (for example, every minute through Supabase Cron) so expired orders are updated even when no new request arrives.
+- [ ] Confirm the server log shows no `expiry_job_failed` events. The API expires unpaid orders every minute itself; if the API can sleep (free hosting tiers), also schedule `select public.expire_unpaid_orders();` every minute with Supabase Cron.
 
 ## Verify and monitor
 
