@@ -1,0 +1,42 @@
+.theme-toggle {
+  display: inline-flex;
+  border: 1px solid var(--light-gray);
+}
+
+.theme-toggle-option {
+  min-height: var(--tap-min);
+  min-width: 3.5rem;
+  padding: 0 0.75rem;
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-gray);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.theme-toggle-option + .theme-toggle-option {
+  border-left: 1px solid var(--light-gray);
+}
+
+.theme-toggle-option:hover {
+  color: var(--black);
+}
+
+.theme-toggle-option.is-active {
+  color: var(--white);
+  background: var(--black);
+}
+
+/* Dark-designed shells use --white for text, so flip the active colours. */
+:is(.owner-shell, .auth-shell, .lock-shell, .st-shell--dark) .theme-toggle-option:hover {
+  color: var(--white);
+}
+
+:is(.owner-shell, .auth-shell, .lock-shell, .st-shell--dark) .theme-toggle-option.is-active {
+  color: var(--black);
+  background: var(--white);
+}

@@ -18,7 +18,9 @@
   --mesa-brass: #d4a85f;
   --mesa-gold: var(--mesa-brass);
   --mesa-brass-soft: rgba(212, 168, 95, 0.16);
+  --white-rgb: 255 255 255;
   --mesa-line: rgba(255, 255, 255, 0.14);
+  --on-brass: #17120a;
 
   /* Secondary text. On light surfaces #5c5c57 is 6.4:1 on #f7f7f5.
      Dark shells redefine it below (#a8a69f is 8:1 on #0a0a0a). */
@@ -68,7 +70,20 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Dark surfaces: owner workspace, login, lock screen, dialogs, kitchen display. */
+/* ==========================================================================
+   THEMES
+   Pages were designed in one of two directions:
+   - "dark-designed": owner workspace, login, lock screen, dialogs, kitchen.
+     Their CSS uses --white for text and --black / --surface-* for surfaces.
+   - "light-designed": customer menu, cashier, everything on <body>.
+     Their CSS uses --black for text and --white / --off-white for surfaces.
+   Light and dark mode work by swapping what those palette names mean, so
+   component CSS never needs per-theme rules. <html data-theme> is set by
+   ThemeContext (and an inline script in index.html before first paint).
+   ========================================================================== */
+
+/* Dark-designed scopes, dark theme (the default look). These scopes set every
+   palette name themselves so they never inherit a swapped value from <body>. */
 .owner-shell,
 .auth-shell,
 .lock-shell,
@@ -76,9 +91,96 @@
 .modal-overlay,
 .planning-modal-backdrop,
 .st-shell--dark {
+  --white: #ffffff;
+  --white-rgb: 255 255 255;
+  --black: #050505;
+  --pure-black: #000000;
+  --off-white: #f7f7f5;
+  --dark-surface: #0a0a0a;
+  --surface-1: #0e0e0d;
+  --surface-2: #171716;
+  --surface-3: #1f1f1e;
   --muted-gray: #a8a69f;
-  --light-gray: rgba(255, 255, 255, 0.16);
-  --focus-ring: var(--mesa-brass);
+  --text-on-dark-2: #c9c7c0;
+  --light-gray: rgb(255 255 255 / 0.16);
+  --mesa-line: rgb(255 255 255 / 0.14);
+  --mesa-brass: #d4a85f;
+  --on-brass: #17120a;
+  --focus-ring: #d4a85f;
+  --success-on-dark: #7fd1a0;
+  --danger-on-dark: #ff9b93;
+  --info-on-dark: #8fb6d1;
+  --danger-bg: #1f1210;
+  --danger-line: rgb(255 110 100 / 0.35);
+  color-scheme: dark;
+}
+
+/* Dark-designed scopes, light theme: text becomes near-black, surfaces white.
+   Brass darkens to #8a6420 so gold text keeps 5:1 contrast on white. */
+:root[data-theme='light'] :is(
+  .owner-shell,
+  .auth-shell,
+  .lock-shell,
+  .pin-overlay,
+  .modal-overlay,
+  .planning-modal-backdrop,
+  .st-shell--dark
+) {
+  --white: #121211;
+  --white-rgb: 18 18 17;
+  --black: #f4f4f1;
+  --pure-black: #f4f4f1;
+  --dark-surface: #ffffff;
+  --surface-1: #ffffff;
+  --surface-2: #f2f2ef;
+  --surface-3: #e8e8e4;
+  --muted-gray: #5c5c57;
+  --text-on-dark-2: #3d3d39;
+  --light-gray: #dcdcd7;
+  --mesa-line: rgb(18 18 17 / 0.14);
+  --mesa-brass: #8a6420;
+  --mesa-brass-soft: rgb(138 100 32 / 0.12);
+  --on-brass: #ffffff;
+  --focus-ring: #8a6420;
+  --success-on-dark: #2f7d4f;
+  --danger-on-dark: #b3261e;
+  --info-on-dark: #2f5f80;
+  --danger-bg: #fdecea;
+  --danger-line: #f1b5ae;
+  color-scheme: light;
+}
+
+/* Light-designed pages, dark theme: swap paper and ink on <body>. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  background: #0a0a0a;
+}
+
+:root[data-theme='dark'] body {
+  --white: #151514;
+  --white-rgb: 21 21 20;
+  --black: #f4f3ef;
+  --pure-black: #ffffff;
+  --off-white: #0a0a0a;
+  --light-gray: rgb(255 255 255 / 0.16);
+  --muted-gray: #a8a69f;
+  --mesa-brass: #d4a85f;
+  --focus-ring: #d4a85f;
+  --success: #7fd1a0;
+  --danger: #ff9b93;
+}
+
+/* Things that must stay black on white in every theme: printed tent cards and
+   the customer order QR the cashier scans. */
+.tent-card,
+.cx-qr-card {
+  --white: #ffffff;
+  --white-rgb: 255 255 255;
+  --black: #050505;
+  --off-white: #f7f7f5;
+  --light-gray: #e2e2de;
+  --muted-gray: #5c5c57;
+  color: #050505;
 }
 
 *, *::before, *::after {

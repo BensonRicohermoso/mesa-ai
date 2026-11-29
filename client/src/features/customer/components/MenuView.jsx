@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { formatPeso } from '../orderStatus.js'
 import { QuantityStepper } from './QuantityStepper.jsx'
+import { ThemeToggle } from '../../../shared/theme/ThemeToggle.jsx'
 
 // Photo for a dish. Falls back to the dish initial when there is no photo or
 // the link fails, so a broken image never leaves an empty box.
@@ -105,7 +106,10 @@ export function MenuView({ tableLabel, categories, cart, onSetQuantity, activeOr
   return (
     <main className="cx-shell cx-menu">
       <header className="cx-hero">
-        <p className="cx-script">MESA</p>
+        <div className="cx-hero-top">
+          <p className="cx-script">MESA</p>
+          <ThemeToggle className="cx-theme" />
+        </div>
         <p className="cx-eyebrow">{tableLabel}</p>
         <h1 className="cx-title">
           Order from <em>your table</em>
