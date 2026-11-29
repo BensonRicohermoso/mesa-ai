@@ -1,8 +1,10 @@
-# MESA-AI Customer and Order API
+# MESA-AI API
 
-All endpoints are under `/api`. Responses and errors use JSON.
+All endpoints are under `/api`. Responses and errors use JSON. Staff endpoints need `Authorization: Bearer <accessToken>` from `POST /api/auth/login`; a missing or expired token returns `401`, a role without access returns `403 ROLE_FORBIDDEN`.
 
-**Test status:** The following endpoints are tested and passing.
+Sections: customer and order endpoints (below), [Staff authentication](#staff-authentication), [Owner management](#owner-management-admin), [Cashier and kitchen](#cashier-and-kitchen-endpoints), [Analytics](#analytics-endpoints), [AI Advisor and planning](#owner-ai-advisor-endpoints-dev-2).
+
+**Test status:** The customer and order endpoints below are tested and passing.
 
 ## GET `/api/customer/tables/:tableCode` — **Tested**
 
@@ -144,7 +146,21 @@ Returns the same customer-safe order shape plus status timestamps.
 
 `realtimeTopic` is the public Supabase Realtime broadcast channel for this order. The `orders_broadcast_tracking_change` trigger (migration `20261129120000`) sends an `order_status_changed` event on it whenever the order or payment status changes. The tracking page refetches this endpoint on each event and polls every 5 seconds when realtime is unavailable (every 30 seconds while the channel is live).
 
+Cancelled orders also return `cancelledAt`.
+
 **Error:** `404 ORDER_NOT_FOUND`
+
+## POST `/api/orders/:orderRef/cancel` — **Not yet tested against Supabase**
+
+Lets the customer cancel their own order before paying. The tracking token must be sent in the `X-Order-Tracking-Token` header (the `?token=` query is not accepted here). Body is optional: `{ "reason": "..." }` (up to 200 characters).
+
+**Success:** `200`
+
+```json
+{ "ok": true, "orderRef": "ORD-20261201-0001", "orderStatus": "cancelled", "paymentStatus": "unpaid", "cancelledAt": "...", "cancelReason": "Cancelled by customer" }
+```
+
+**Errors:** `400 VALIDATION_ERROR`, `403 ORDER_TRACKING_FORBIDDEN` (missing or malformed token), `404 ORDER_NOT_FOUND` (unknown order or wrong token), `409 CANCEL_NOT_ALLOWED` (already paid, expired or cancelled)
 
 ## POST `/api/menu/images` (admin) — **Not yet tested against Supabase**
 
@@ -188,6 +204,75 @@ Requires migration `20261130110000_staff_photos.sql` (adds `staff_profiles.photo
 
 ---
 
+## Staff authentication
+
+Floor terminals use a shift model: one email and password sign-in starts a 6-hour shift, the screen locks after 10 idle minutes or a page reload and unlocks with the staff member's 4-digit PIN, and "Switch operator" hands the terminal to another staff member by PIN. The shift limit and lock are enforced in the browser (`client/src/features/auth/authClient.js`, `context/AuthContext.jsx`); the API enforces sign-in, roles and PIN checks.
+
+| Endpoint | Auth | Purpose |
+| --- | --- | --- |
+| `POST /api/auth/login` | None, 10 tries per 15 min per IP | `{ email, password }` → `{ accessToken, refreshToken, expiresAt, user, staff }` |
+| `POST /api/auth/refresh` | None | `{ refreshToken }` → same shape as login |
+| `GET /api/auth/me` | Any staff | `{ user, staff }` |
+| `POST /api/auth/logout` | Any staff | Revokes the current session |
+| `GET /api/auth/staff` | Any staff | Active staff for the switcher: `[{ id, fullName, role, photoUrl, hasPin }]` |
+| `POST /api/auth/pin-switch` | Any staff, 15 tries per 5 min per IP | `{ pin, staffId }` → a new session for `staffId`, same shape as login plus `switchedAt` |
+| `POST /api/auth/pin` | Any staff | `{ pin }` sets the caller's own PIN |
+
+PIN rules: exactly 4 digits, stored as a bcrypt hash, never returned. `staffId` is required for a switch, and five wrong PINs for one staff member lock that member's PIN for 15 minutes. Errors: `400 INVALID_PIN`, `400 STAFF_REQUIRED`, `401 PIN_MISMATCH`, `401 INVALID_CREDENTIALS`, `403 STAFF_ACCOUNT_INACTIVE`, `429 RATE_LIMITED` / `PIN_RATE_LIMITED`.
+
+Test accounts are created per environment in Supabase Auth and linked to `staff_profiles`. Their passwords and PINs are never committed.
+
+## Owner management (admin)
+
+All routes below require the `admin` role.
+
+### Menu — `/api/menu`
+
+| Endpoint | Body / query | Notes |
+| --- | --- | --- |
+| `GET /categories` | `?includeInactive=true` | `{ categories }` |
+| `POST /categories`, `PUT /categories/:id` | `{ name, sortOrder?, isActive? }` | |
+| `PATCH /categories/:id/status` | `{ isActive }` | |
+| `DELETE /categories/:id` | | `409 CATEGORY_IN_USE` when items still use it |
+| `GET /items` | `?categoryId=&includeInactive=` | `{ items }` |
+| `POST /items`, `PUT /items/:id` | `{ categoryId, name, description?, imageUrl?, price, costPrice, isAvailable? }` | `imageUrl` must start with `http://`, `https://` or `/` |
+| `PATCH /items/:id/availability` | `{ isAvailable }` | Sold-out toggle |
+| `PATCH /items/:id/status` | `{ isActive }` | Archive or restore |
+| `POST /images` | `{ dataUrl }` | See menu photos above |
+
+### Tables — `/api/tables`
+
+| Endpoint | Body | Notes |
+| --- | --- | --- |
+| `GET /` | | `{ tables }` |
+| `POST /`, `PUT /:id` | `{ tableCode, label, isActive? }` | Codes are letters and digits; duplicates rejected |
+| `PATCH /:id/status` | `{ isActive }` | Inactive tables reject customer orders |
+
+### Staff — `/api/staff`
+
+| Endpoint | Body | Notes |
+| --- | --- | --- |
+| `GET /` | | `{ staff: [{ id, fullName, email, role, isActive, photoUrl, hasPin, isLastActiveAdmin }] }` |
+| `POST /` | `{ fullName, email, password, role, pinCode?, photoUrl?, isActive? }` | Password 6 to 128 characters; `409 STAFF_EMAIL_EXISTS` |
+| `PUT /:id` | Any of the above except `email` | The last active admin cannot be demoted or deactivated |
+| `PATCH /:id/status` | `{ isActive }` | |
+| `POST /photos` | `{ dataUrl }` | See staff photos above |
+
+### Inventory — `/api/inventory`
+
+| Endpoint | Body / query | Notes |
+| --- | --- | --- |
+| `GET /suppliers`, `POST /suppliers`, `PATCH /suppliers/:id` | `{ name, contactName?, phone?, email?, isActive? }` | `GET` takes `?includeInactive=true` |
+| `GET /ingredients`, `POST /ingredients`, `PATCH /ingredients/:id` | `{ name, baseUnit, onHandQuantity, parLevelQuantity, unitCost, leadTimeDays, supplierId?, isActive? }` | `baseUnit`: `g`, `ml`, `piece`, `pack`, `portion`; it and `onHandQuantity` are fixed after creation |
+| `GET /menu-items/:menuItemId/recipe`, `PUT /menu-items/:menuItemId/recipe` | `{ items: [{ ingredientId, quantityPerServing }] }` | Replaces the whole recipe atomically |
+| `POST /ingredients/:id/adjustments` | `{ reason, countedQuantity? , quantityDelta?, note? }` | `reason`: `physical_count`, `wastage`, `delivery_correction`, `manual_correction`; `countedQuantity` only for `physical_count` |
+| `GET /ingredients/:id/adjustments` | | Ledger for one ingredient |
+| `GET /consumption` | `?from=&to=` | Ingredient use from paid orders |
+
+The owner Planning screen currently edits ingredients and recipes only; suppliers, adjustments and planning events are API-only for now.
+
+---
+
 ## Cashier and Kitchen Endpoints
 
 All require `Authorization: Bearer <access token>`. Order shapes for staff include `customerNotes` and status timestamps, never costs or tracking tokens. Order references are read from any text containing `ORD-YYYYMMDD-NNNN`, so a raw QR payload works.
@@ -218,6 +303,16 @@ GCash uses `"method": "gcash"` and `"referenceNumber"` (4-40 letters, digits or 
 
 **Errors:** `400 VALIDATION_ERROR`, `404 ORDER_NOT_FOUND`, `409 PAYMENT_NOT_ALLOWED`, `409 INSUFFICIENT_TENDERED`
 
+### POST `/api/payments/orders/:orderRef/cancel` (admin, cashier)
+
+Cancels an order that is still `pending` and `unpaid` (wrong order, duplicate, customer left). Body is optional: `{ "reason": "Customer left" }` (up to 200 characters). The order moves to `cancelled`, and `cancelled_at`, `cancel_reason` and `cancelled_by` are recorded with a status history row. Paid orders cannot be cancelled; refunds are not in v1.
+
+**Success:** `200` with the same shape as the customer cancel above (`cancelReason` defaults to "Cancelled by cashier").
+
+**Errors:** `400 VALIDATION_ERROR`, `404 ORDER_NOT_FOUND`, `409 CANCEL_NOT_ALLOWED`
+
+Staff order shapes now also include `cancelledAt` and `cancelReason`.
+
 ### GET `/api/kitchen/orders` (admin, kitchen)
 
 Paid orders in `confirmed`, `preparing` or `ready`, oldest payment first: `{ "orders": [ ... ] }`.
@@ -227,6 +322,10 @@ Paid orders in `confirmed`, `preparing` or `ready`, oldest payment first: `{ "or
 Body `{ "status": "preparing" | "ready" | "completed" }`. Allowed moves: confirmed to preparing, preparing to ready, ready to completed.
 
 **Errors:** `400 VALIDATION_ERROR`, `404 ORDER_NOT_FOUND`, `409 INVALID_STATUS_TRANSITION`, `409 UNPAID_ORDER`
+
+### Unpaid-order expiry job
+
+The server calls `expire_unpaid_orders()` every minute from `server/src/jobs/expire-unpaid-orders.job.js`, starting when it boots, so unpaid orders expire even when no cashier screen is open. The cashier endpoints and the customer order lookup also expire overdue orders on demand, and `cancel_unpaid_order()` does the same before it checks the order.
 
 ### Realtime
 

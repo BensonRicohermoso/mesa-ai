@@ -4,6 +4,23 @@ import {
   getCustomerMenu,
   getOrderByReference,
 } from "./orders.service.js";
+import { cancelUnpaidOrder } from "../../lib/order-cancel.js";
+import { normalizeCancelReason } from "../../lib/order-rules.js";
+
+const TRACKING_TOKEN_PATTERN = /^[0-9a-f-]{36}$/i;
+
+// Read the customer's tracking token. Writes accept it only from the header so
+// it never lands in a URL log; reads also accept ?token= for shared links.
+function readTrackingToken(req, { allowQuery = true } = {}) {
+  const trackingToken = req.get("x-order-tracking-token") || (allowQuery ? req.query.token : undefined);
+  if (typeof trackingToken !== "string" || !TRACKING_TOKEN_PATTERN.test(trackingToken)) {
+    const error = new Error("A valid order tracking token is required.");
+    error.statusCode = 403;
+    error.code = "ORDER_TRACKING_FORBIDDEN";
+    throw error;
+  }
+  return trackingToken;
+}
 
 // Return a customer-safe table label or a not-found response.
 export async function getTable(req, res, next) {
@@ -43,13 +60,7 @@ export async function postOrder(req, res, next) {
 // Return one order by its human-readable order reference.
 export async function getOrder(req, res, next) {
   try {
-    const trackingToken = req.get("x-order-tracking-token") || req.query.token;
-    if (typeof trackingToken !== "string" || !/^[0-9a-f-]{36}$/i.test(trackingToken)) {
-      const error = new Error("A valid order tracking token is required.");
-      error.statusCode = 403;
-      error.code = "ORDER_TRACKING_FORBIDDEN";
-      throw error;
-    }
+    const trackingToken = readTrackingToken(req);
     const order = await getOrderByReference(req.params.orderRef, trackingToken);
     if (!order) {
       const error = new Error("Order not found.");
@@ -58,6 +69,18 @@ export async function getOrder(req, res, next) {
       throw error;
     }
     res.json(order);
+  } catch (error) {
+    next(error);
+  }
+}
+
+// Let the customer who placed an order cancel it before paying. Only the
+// phone holding the tracking token can do this; the token travels in a header.
+export async function postCancelOrder(req, res, next) {
+  try {
+    const trackingToken = readTrackingToken(req, { allowQuery: false });
+    const reason = normalizeCancelReason(req.body?.reason);
+    res.json(await cancelUnpaidOrder({ orderRef: req.params.orderRef, reason, trackingToken }));
   } catch (error) {
     next(error);
   }

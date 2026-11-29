@@ -226,7 +226,7 @@
 }
 
 .pos-detail > .pos-ticket {
-  grid-row: span 3;
+  grid-row: span 4;
 }
 
 .pos-ticket-head {
@@ -480,4 +480,58 @@
   .pos-empty {
     min-height: 12rem;
   }
+}
+
+/* Cancel an unpaid order: a quiet link that opens a two-step confirm. */
+.pos-cancel-open {
+  justify-self: start;
+  color: var(--danger);
+}
+
+.pos-cancel {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--danger);
+}
+
+.pos-cancel-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+}
+
+.pos-cancel select {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 0 0.75rem;
+  font: inherit;
+  border: 1px solid var(--light-gray);
+  background: var(--white);
+  color: var(--black);
+}
+
+.pos-cancel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.pos-cancel-confirm {
+  min-height: var(--tap-min);
+  padding: 0 1.25rem;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--danger);
+  border: 1px solid var(--danger);
+  cursor: pointer;
+}
+
+.pos-cancel-confirm:disabled {
+  opacity: 0.6;
+  cursor: progress;
 }

@@ -1,0 +1,91 @@
+/* Planning > Inventory setup: suppliers, stock counts, promotions and closures.
+   Uses theme tokens only (see index.css) so light and dark modes both work. */
+
+/* The original ingredient and recipe screen shows only on its own tab. */
+.planning-workspace[data-setup-tab]:not([data-setup-tab="ingredients"]) .planning-setup { display: none; }
+
+.pset { display: grid; gap: 1.1rem; }
+.pset-head { border-top: 2px solid rgba(212,168,95,.55); padding-top: 1rem; }
+.pset-head h3 { margin: .2rem 0 .35rem; font-family: var(--font-serif); font-weight: 400; font-size: clamp(1.45rem, 2.4vw, 1.8rem); }
+.pset-head p, .pset-hint { margin: 0; max-width: 46rem; color: rgb(var(--white-rgb) / 0.72); line-height: 1.5; }
+.pset h4 { margin: 0; font-size: 1rem; }
+.pset .mgmt-success { margin: 0; }
+
+.pset-split { display: grid; grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+
+.pset-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; padding: 1rem; border: 1px solid var(--mesa-line); background: rgb(var(--white-rgb) / .02); }
+.pset-split .pset-form { grid-template-columns: 1fr; }
+.pset-form h4, .pset-form .pset-hint, .pset-field--wide, .pset-form__actions { grid-column: 1 / -1; }
+.pset-form--inline { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pset-field { display: grid; gap: .3rem; min-width: 0; }
+.pset-field > span { font-size: .75rem; font-weight: 600; letter-spacing: .04em; color: rgb(var(--white-rgb) / 0.72); }
+.pset-field i { font-style: normal; font-weight: 400; opacity: .8; }
+.pset-field small { font-size: .78rem; color: rgb(var(--white-rgb) / 0.72); line-height: 1.4; }
+.pset input, .pset select { min-width: 0; min-height: var(--tap-min, 44px); padding: .55rem .65rem; background: var(--surface-1); color: var(--white); border: 1px solid var(--mesa-line); font: inherit; font-variant-numeric: lining-nums tabular-nums; }
+.pset input:disabled { opacity: .6; }
+.pset input[type="checkbox"] { min-height: 0; width: 1.1rem; height: 1.1rem; accent-color: var(--mesa-gold); }
+.pset-form__actions { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+
+.pset-list { display: grid; gap: 0; align-content: start; }
+.pset-list h4 { padding-bottom: .5rem; border-bottom: 1px solid var(--mesa-line); }
+.pset-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: .5rem 1rem; align-items: center; padding: .8rem 0; border-bottom: 1px solid var(--mesa-line); }
+.pset-row__main { display: grid; gap: .2rem; min-width: 0; }
+.pset-row__main span { color: rgb(var(--white-rgb) / 0.72); font-size: .85rem; overflow-wrap: anywhere; }
+.pset-row__meta { font-size: .85rem; color: rgb(var(--white-rgb) / 0.72); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.pset-row__actions { display: flex; gap: 1rem; }
+.pset-row--muted { opacity: .62; }
+.pset-tag { display: inline-block; margin-left: .35rem; padding: .05rem .4rem; border: 1px solid var(--mesa-line); font-size: .75rem; font-weight: 600; letter-spacing: .04em; color: rgb(var(--white-rgb) / 0.72); vertical-align: middle; }
+.pset-event { border-left: 3px solid var(--mesa-gold); padding-left: .75rem; }
+.pset-event--closure { border-left-color: var(--danger-on-dark); }
+.pset-event--holiday { border-left-color: var(--info-on-dark, var(--mesa-gold)); }
+.pset-event--large_order { border-left-color: var(--success-on-dark); }
+.pset-more { justify-self: start; margin-top: .6rem; }
+.pset-warn { color: var(--danger-on-dark); }
+.pset-danger { color: var(--danger-on-dark); }
+.pset-empty { margin: 0; padding: .9rem 0; color: rgb(var(--white-rgb) / 0.72); }
+
+.pset-callout { display: grid; gap: .5rem; padding: 1rem; border: 1px solid rgba(212,168,95,.55); border-left: 4px solid var(--mesa-gold); background: rgba(212,168,95,.06); }
+.pset-callout p { margin: 0; color: rgb(var(--white-rgb) / 0.72); }
+.pset-assign { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: .5rem 1rem; margin-top: .35rem; }
+.pset-assign__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 11rem); gap: .6rem; align-items: center; }
+
+.pset-count { display: grid; gap: .75rem; }
+.pset-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; }
+.pset-check { display: inline-flex; align-items: center; gap: .5rem; font-size: .85rem; cursor: pointer; }
+.pset-table { border-top: 1px solid var(--mesa-line); }
+.pset-table__head, .pset-table__row { display: grid; grid-template-columns: minmax(8rem, 1.4fr) minmax(6rem, .8fr) minmax(7rem, .9fr) minmax(11rem, 1.1fr) 4.5rem; gap: .75rem; align-items: center; }
+.pset-table__head { padding: .55rem 0; font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: rgb(var(--white-rgb) / 0.72); border-bottom: 1px solid var(--mesa-line); }
+.pset-table__group { border-bottom: 1px solid var(--mesa-line); }
+.pset-table__row { padding: .5rem 0; font-variant-numeric: lining-nums tabular-nums; }
+.pset-table__row > span { font-size: .9rem; }
+.pset-count__input { display: flex; align-items: center; gap: .45rem; }
+.pset-count__input input { width: 6.5rem; }
+.pset-count__input em { font-style: normal; font-size: .8rem; color: rgb(var(--white-rgb) / 0.72); }
+.pset-count__input small { font-size: .78rem; color: var(--success-on-dark); }
+.pset-count__input small.pset-warn { color: var(--danger-on-dark); }
+
+.pset-history { margin: 0 0 .75rem; padding: .6rem .8rem; list-style: none; display: grid; gap: .35rem; background: rgb(var(--white-rgb) / .03); border-left: 2px solid var(--mesa-line); }
+.pset-history li { display: grid; grid-template-columns: 9rem 7.5rem auto 1fr; gap: .75rem; font-size: .85rem; align-items: baseline; font-variant-numeric: lining-nums tabular-nums; }
+.pset-history li span, .pset-history li em { color: rgb(var(--white-rgb) / 0.72); font-style: normal; }
+.pset-history.pset-empty { padding: .6rem .8rem; }
+
+@media (max-width: 860px) {
+  .pset-split { grid-template-columns: 1fr; }
+  .pset-form--inline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .pset-form, .pset-form--inline { grid-template-columns: 1fr; }
+  .pset-row { grid-template-columns: 1fr; }
+  .pset-table__head { display: none; }
+  .pset-table__row { grid-template-columns: 1fr auto; grid-template-areas: "name hist" "stock count" "last count"; row-gap: .3rem; padding: .75rem 0; }
+  .pset-table__row > :nth-child(1) { grid-area: name; }
+  .pset-table__row > :nth-child(2) { grid-area: stock; }
+  .pset-table__row > :nth-child(2)::before { content: "System: "; color: rgb(var(--white-rgb) / 0.72); }
+  .pset-table__row > :nth-child(3) { grid-area: last; font-size: .8rem; }
+  .pset-table__row > :nth-child(3)::before { content: "Counted: "; color: rgb(var(--white-rgb) / 0.72); }
+  .pset-table__row > :nth-child(4) { grid-area: count; justify-self: end; }
+  .pset-table__row > :nth-child(5) { grid-area: hist; justify-self: end; }
+  .pset-history li { grid-template-columns: 1fr auto; }
+  .pset-history li span, .pset-history li em { grid-column: 1 / -1; }
+  .pset input, .pset select { font-size: 1rem; }
+}

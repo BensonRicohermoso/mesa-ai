@@ -24,22 +24,34 @@ The website and all terminal interfaces should communicate:
 
 ## 2. Color Palette
 
-Strictly adhere to this monochromatic color palette. **Do not introduce accent colors (no blue, green, orange, or purple).**
+The palette is monochrome with one brass accent. Colors come from tokens in `client/src/index.css`; never hard-code hex values in feature CSS, because the light and dark themes redefine what the tokens mean.
 
-| Token Name | Hex Code | Purpose & Usage |
+| Token | Light value | Purpose |
 | :--- | :--- | :--- |
-| **Primary Black** | `#050505` | Dramatic backgrounds, primary buttons, high-contrast containers |
-| **Pure Black** | `#000000` | Deepest contrast, key typographic elements |
-| **Primary White** | `#FFFFFF` | Crisp content cards, pure contrast text on dark panels |
-| **Off-White** | `#F7F7F5` | Primary background canvas, archival editorial paper feel |
-| **Light Gray** | `#EAEAEA` | Hairline borders, subtle tabular dividers, input borders |
-| **Muted Gray** | `#858585` | Secondary metadata, letter-spaced uppercase eyebrows, inactive dots |
+| `--black` | `#050505` | Ink on light pages, solid buttons, dark shells |
+| `--white` | `#FFFFFF` | Cards, ink inside dark shells |
+| `--off-white` | `#F7F7F5` | Page canvas |
+| `--light-gray` | `#E2E2DE` | Hairline borders and dividers |
+| `--muted-gray` | `#5C5C57` on light pages, `#A8A69F` inside dark shells | Secondary text, eyebrows. It switches by context so it always meets contrast |
+| `--mesa-brass` | `#D4A85F` | The single accent: active rail item, eyebrows, focus on dark, brand marks. Text on brass uses `--on-brass` |
+| `--success`, `--danger` (and `-on-dark` variants) | green, red | Status only: paid, errors, late orders. Never decoration |
+| `--surface-1` to `--surface-3` | dark theme only | Raised panels in dark mode |
 
-### Palette Usage Rules
-- **Black backgrounds**: Dramatic, sophisticated hero sections, lock screens, and high-impact moments.
-- **White & Off-White backgrounds**: Clean editorial reading layouts, dashboards, and tables.
-- **Borders & Dividers**: Thin hairline borders (`1px solid #EAEAEA` or `1px solid rgba(255, 255, 255, 0.12)`).
-- **No accent colors**: Statuses, badges, and highlights rely on typographic weights, letter-spacing, inverted fills, and hairline boxes instead of colored badges.
+### Palette usage rules
+- **Black backgrounds** for the lock screen, kitchen display, modals and other high-focus moments; **white and off-white** for reading layouts, dashboards and tables.
+- **Hairline borders**: `1px solid var(--light-gray)` or `rgb(var(--white-rgb) / 0.12)` on dark.
+- **Accent sparingly**: brass marks where you are, not what to read. Status uses `--success`/`--danger` plus a word, never color alone.
+- **Light and dark mode**: `<html data-theme>` is `light`, `dark`, or follows the system (stored in `localStorage` as `mesa-ai.theme`). The QR tent card and the customer order QR stay black on white in both themes so they scan.
+
+### Accessibility floor
+- No text smaller than `--text-xs` (0.75rem).
+- Touch targets at least `--tap-min` (44px).
+- Every interactive element keeps the global `:focus-visible` ring (black on light, brass on dark).
+- Numerals use lining figures (`font-variant-numeric: lining-nums`) because Cormorant Garamond defaults to old-style digits.
+- Corners are square (`--radius: 0`).
+
+### Known pitfall
+Never put a `transform` animation on `.owner-content-transition` or `.owner-card`. A transformed ancestor becomes the containing block for `position: fixed`, and dialogs render off-centre.
 
 ---
 
@@ -54,7 +66,7 @@ Typography is the cornerstone of this design system. We combine three complement
 
 ### B. Clean Modern Sans-Serif (`Montserrat` / `Inter`)
 - **Usage**: Navigation, body paragraphs, form labels, buttons, tabular data, and metadata.
-- **Styling for Labels & Eyebrows**: Uppercase with wide letter-spacing (`letter-spacing: 0.18em` to `0.25em`), `font-size: 0.65rem` to `0.75rem`, `font-weight: 600`.
+- **Styling for Labels & Eyebrows**: Uppercase with wide letter-spacing (`letter-spacing: 0.18em` to `0.25em`), `font-size: 0.75rem` (the minimum), `font-weight: 600`.
 - **CSS Token**: `var(--font-sans)`
 
 ### C. Refined Calligraphic Script (`Pinyon Script`)
@@ -83,7 +95,7 @@ Typography is the cornerstone of this design system. We combine three complement
 
 ### Form Fields & Inputs
 - **Base Style**: Sharp rectangular shape, `border: 1px solid #EAEAEA`, background `#FFFFFF`.
-- **Focus State**: `border-color: #050505` with a subtle `1px solid #050505` ring. No colorful focus outlines.
+- **Focus State**: the global `:focus-visible` ring (black on light pages, brass in dark shells).
 - **Labels**: Small uppercase sans-serif with wide tracking placed above the input.
 
 ### Modal & Dialogs
@@ -98,23 +110,7 @@ Typography is the cornerstone of this design system. We combine three complement
 
 ## 6. Implementation Reference (CSS Tokens)
 
-These tokens are globally registered in `client/src/index.css` and `client/src/App.css`:
-
-```css
-:root {
-  --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-script: 'Pinyon Script', cursive;
-
-  --black: #050505;
-  --pure-black: #000000;
-  --white: #ffffff;
-  --off-white: #f7f7f5;
-  --light-gray: #eaeaea;
-  --muted-gray: #858585;
-  --dark-surface: #0a0a0a;
-}
-```
+All tokens live in `client/src/index.css`: fonts (`--font-serif`, `--font-sans`, `--font-script`), colors (section 2), type scale (`--text-xs` to `--text-lg`), spacing (`--space-1` to `--space-8`), `--radius`, `--tap-min`, and motion curves. The dark theme block in the same file redefines the color tokens. Read that file for exact values rather than copying them here.
 
 ---
 

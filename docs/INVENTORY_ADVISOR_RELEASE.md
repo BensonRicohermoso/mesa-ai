@@ -2,13 +2,17 @@
 
 ## Configuration order
 
-1. Add suppliers.
+All of these live in Planning → Inventory setup.
+
+1. Add suppliers (Suppliers tab; it also lists ingredients that still need one).
 2. Add ingredients with their normalized base unit.
 3. Build every active menu item's complete recipe.
-4. Record an initial physical count for each ingredient.
+4. Record an initial physical count for each ingredient (Stock counts tab; wastage and deliveries are recorded there too).
 5. Set par levels, unit cost, supplier, and lead time.
-6. Add dated promotions, closures, holidays, or large orders.
+6. Add dated promotions, closures, holidays, or large orders (Promotions & closures tab).
 7. Open Planning and resolve its setup warnings before relying on restock actions.
+
+The owner Planning screen covers steps 2, 3 and 5. Suppliers (1), counts (4) and events (6) are API-only for now (`/api/inventory/suppliers`, `/api/inventory/ingredients/:id/adjustments`, `/api/advisor/planning-events`; see `docs/API.md`). Seed 002 fills all of them for development.
 
 Planning is decision support only. It never places an order or changes stock.
 
@@ -19,7 +23,7 @@ After applying migrations through `20261127110000_inventory_recipe_replacement.s
 1. `supabase/seed/001_dev_menu_and_tables.sql`
 2. `supabase/seed/002_dev_inventory_advisor_fixture.sql`
 
-Sign in as an admin and open AI Advisor → Planning. Verify a 30-day plan, the fixture promotion and closure, prep CSV, purchase CSV, acknowledgement, and a physical count. Temporarily remove a recipe only in a disposable database to confirm the setup warning appears.
+Sign in as an admin and open Planning. Verify a 30-day plan, the fixture promotion and closure, prep CSV, purchase CSV, acknowledgement, and (through the API) a physical count. Temporarily remove a recipe only in a disposable database to confirm the setup warning appears.
 
 ## Production release gate
 

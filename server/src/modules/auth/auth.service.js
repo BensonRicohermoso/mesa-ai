@@ -111,9 +111,8 @@ export async function getActiveStaffList() {
   return (data || []).map((row) => ({ ...formatStaff(row), hasPin: Boolean(row.pin_hash) }));
 }
 
-/**
- * Ensure no other active staff member is already using the given PIN.
- */
+const STAFF_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 // Quick PIN-based staff switching for shared POS terminals.
 // Allows floor staff to switch active operator with a 4-digit PIN.
 // Issues a new Supabase session so the Bearer token matches the switched-to user's role.
@@ -121,9 +120,14 @@ export async function switchStaffByPin({ pin, staffId, sourceIp = null }) {
   if (!pin || typeof pin !== "string" || !/^\d{4}$/.test(pin.trim())) {
     throw createAuthError(400, "INVALID_PIN", "PIN must be exactly 4 numeric digits.");
   }
+  // A staff member must be picked so every wrong PIN counts toward that
+  // account's lockout (verify_staff_pin only locks when p_staff_id is set).
+  if (typeof staffId !== "string" || !STAFF_ID_RE.test(staffId)) {
+    throw createAuthError(400, "STAFF_REQUIRED", "Choose a staff member before entering a PIN.");
+  }
 
   const { data: pinMatches, error: pinError } = await supabase.rpc("verify_staff_pin", {
-    p_pin: pin.trim(), p_staff_id: staffId || null, p_source_ip: sourceIp,
+    p_pin: pin.trim(), p_staff_id: staffId, p_source_ip: sourceIp,
   });
   if (pinError) throw pinError;
   const matchedProfile = pinMatches?.[0];

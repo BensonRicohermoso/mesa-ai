@@ -43,6 +43,7 @@ function formatOrder(order, includeStatusTimestamps = false, includeTrackingToke
     formatted.preparingAt = order.preparingAt || order.preparing_at;
     formatted.readyAt = order.readyAt || order.ready_at;
     formatted.completedAt = order.completedAt || order.completed_at;
+    formatted.cancelledAt = order.cancelledAt || order.cancelled_at || null;
   }
   if (includeTrackingToken) formatted.trackingToken = order.trackingToken || order.tracking_token;
 
@@ -131,10 +132,14 @@ export async function createOrder(validated) {
 
 // Fetch an order by reference and return only customer-safe fields.
 export async function getOrderByReference(orderRef, trackingToken) {
+  // Release overdue unpaid orders first, so the phone never shows a stale "Pending".
+  const { error: expiryError } = await supabase.rpc("expire_unpaid_orders");
+  if (expiryError) throw expiryError;
+
   const { data, error } = await supabase
     .from("orders")
     .select(
-      "order_ref,order_status,payment_status,subtotal,total,expires_at,created_at,confirmed_at,preparing_at,ready_at,completed_at,dining_tables(table_code,label),order_items(item_name,quantity,unit_price,line_total,notes)"
+      "order_ref,order_status,payment_status,subtotal,total,expires_at,created_at,confirmed_at,preparing_at,ready_at,completed_at,cancelled_at,dining_tables(table_code,label),order_items(item_name,quantity,unit_price,line_total,notes)"
     )
     .eq("order_ref", orderRef)
     .eq("tracking_token", trackingToken)

@@ -10,3 +10,20 @@ export function canEnterKitchen(order) { return order.paymentStatus === "paid" &
 export function isExpired(order, now = new Date()) { return order.paymentStatus === "unpaid" && order.orderStatus === "pending" && !!order.expiresAt && new Date(order.expiresAt) <= now; }
 export function hasTrackingPermission(expectedToken, suppliedToken) { return typeof suppliedToken === "string" && suppliedToken === expectedToken; }
 export function canCreatePayment(order) { return order.paymentStatus === "unpaid" && order.orderStatus === "pending"; }
+
+// Mirrors cancel_unpaid_order(): only a pending, unpaid order can be cancelled.
+// Paid orders need a refund flow, which v1 does not have.
+export function canCancelUnpaid(order) { return order.paymentStatus === "unpaid" && order.orderStatus === "pending"; }
+
+export const CANCEL_REASON_MAX_LENGTH = 200;
+
+// Trim an optional cancel reason. Returns null for blank, throws a 400 for bad input.
+export function normalizeCancelReason(value) {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== "string" || value.length > CANCEL_REASON_MAX_LENGTH) {
+    const error = new Error(`reason must be text of at most ${CANCEL_REASON_MAX_LENGTH} characters.`);
+    error.statusCode = 400; error.code = "VALIDATION_ERROR"; error.details = { field: "reason" };
+    throw error;
+  }
+  return value.trim() || null;
+}

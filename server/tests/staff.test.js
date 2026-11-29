@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { supabase } from "../src/config/supabase.js";
+import { liveAdmin, liveCashier } from "./live-credentials.js";
 
 const API_URL = process.env.API_URL || "http://localhost:5000/api";
 
@@ -18,10 +19,7 @@ async function runTests() {
     const adminLoginRes = await fetch(`${API_URL}/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email: "admin@gmail.com",
-        password: "weareithink",
-      }),
+      body: JSON.stringify(liveAdmin()),
     });
     const adminLogin = await adminLoginRes.json();
     assert.ok(
@@ -37,10 +35,7 @@ async function runTests() {
     const cashierLoginRes = await fetch(`${API_URL}/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email: "cashier@gmail.com",
-        password: "weareithink",
-      }),
+      body: JSON.stringify(liveCashier()),
     });
     const cashierLogin = await cashierLoginRes.json();
     assert.ok(
@@ -72,7 +67,7 @@ async function runTests() {
     );
     const adminRecord = listBody.staff.find((s) => s.id === adminStaffId);
     assert.ok(adminRecord, "Admin record not found in /api/staff response.");
-    assert.equal(adminRecord.email, "admin@gmail.com");
+    assert.equal(adminRecord.email, liveAdmin().email);
     assert.equal(adminRecord.role, "admin");
     assert.equal(adminRecord.isActive, true);
     console.log(`✓ Fetched ${listBody.staff.length} staff profiles.`);
@@ -168,9 +163,17 @@ async function runTests() {
     );
     assert.equal(staffLogin.staff.role, "cashier");
 
-    const pinRes = await fetch(`${API_URL}/auth/pin-switch`, {
+    // PIN switching needs a signed-in terminal; an anonymous attempt must be refused.
+    const anonymousPinRes = await fetch(`${API_URL}/auth/pin-switch`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pin: initialPin, staffId: createdStaffId }),
+    });
+    assert.equal(anonymousPinRes.status, 401, "PIN switch must require a signed-in terminal.");
+
+    const pinRes = await fetch(`${API_URL}/auth/pin-switch`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${cashierToken}` },
       body: JSON.stringify({ pin: initialPin, staffId: createdStaffId }),
     });
     assert.equal(pinRes.status, 200, "PIN switch failed for provisioned staff.");
