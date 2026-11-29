@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { confirmPayment, listPendingPayments, lookupOrder } from '../../shared/api/cashierApi.js'
+import { cancelOrder, confirmPayment, listPendingPayments, lookupOrder } from '../../shared/api/cashierApi.js'
 import { LiveIndicator, StationShell } from '../../shared/layouts/StationShell.jsx'
 import { useLiveOrders } from '../../shared/realtime/useLiveOrders.js'
 import { formatPeso } from '../../shared/utils/money.js'
@@ -213,6 +213,64 @@ PaymentForm.propTypes = {
   onPaid: PropTypes.func.isRequired,
 }
 
+const CANCEL_REASONS = ['Customer changed their mind', 'Customer left', 'Wrong order', 'Duplicate order']
+
+// Two-step cancel so a stray tap never drops a customer's order.
+function CancelOrderControl({ order, onCancelled }) {
+  const [isConfirming, setIsConfirming] = useState(false)
+  const [reason, setReason] = useState(CANCEL_REASONS[0])
+  const [error, setError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  if (!isConfirming) {
+    return (
+      <button className="st-quiet pos-cancel-open" type="button" onClick={() => setIsConfirming(true)}>
+        Cancel this order
+      </button>
+    )
+  }
+
+  async function handleCancel() {
+    setError('')
+    setIsSubmitting(true)
+    try {
+      const result = await cancelOrder(order.orderRef, reason)
+      onCancelled(result)
+    } catch (requestError) {
+      setError(requestError.message)
+      setIsSubmitting(false)
+    }
+  }
+
+  return (
+    <div className="pos-cancel" role="group" aria-labelledby="pos-cancel-title">
+      <p id="pos-cancel-title" className="pos-cancel-title">
+        Cancel {order.orderRef.slice(-4)} for {order.table.label || order.table.code}? It will not go to the kitchen.
+      </p>
+      <label className="pos-field" htmlFor="pos-cancel-reason">
+        <span>Reason</span>
+        <select id="pos-cancel-reason" value={reason} onChange={(event) => setReason(event.target.value)}>
+          {CANCEL_REASONS.map((option) => <option key={option} value={option}>{option}</option>)}
+        </select>
+      </label>
+      {error ? <p className="form-error" role="alert">{error}</p> : null}
+      <div className="pos-cancel-actions">
+        <button className="pos-cancel-confirm" type="button" onClick={handleCancel} disabled={isSubmitting}>
+          {isSubmitting ? 'Cancelling…' : 'Yes, cancel order'}
+        </button>
+        <button className="st-pill st-pill--dark" type="button" onClick={() => setIsConfirming(false)} disabled={isSubmitting} autoFocus>
+          Keep order
+        </button>
+      </div>
+    </div>
+  )
+}
+
+CancelOrderControl.propTypes = {
+  order: PropTypes.object.isRequired,
+  onCancelled: PropTypes.func.isRequired,
+}
+
 function Receipt({ result, order, onNext }) {
   return (
     <div className="pos-receipt" role="status">
@@ -384,10 +442,19 @@ export function CashierPOS() {
                       refresh()
                     }}
                   />
+                  <CancelOrderControl
+                    key={`cancel-${order.orderRef}`}
+                    order={order}
+                    onCancelled={(result) => {
+                      setActive((current) => (current ? { ...current, order: { ...current.order, orderStatus: 'cancelled', cancelReason: result.cancelReason } } : current))
+                      refresh()
+                    }}
+                  />
                 </>
               ) : (
                 <div className="pos-notice" role="status">
                   <p>{STATUS_NOTICES[order.orderStatus] || 'This order cannot be paid right now.'}</p>
+                  {order.orderStatus === 'cancelled' && order.cancelReason ? <p className="pos-muted">Reason: {order.cancelReason}</p> : null}
                   <button className="st-pill st-pill--dark" type="button" onClick={handleNext}>Clear</button>
                 </div>
               )}

@@ -58,3 +58,13 @@ export function getTrackedOrder(orderRef, trackingToken) {
     headers: { 'X-Order-Tracking-Token': trackingToken },
   })
 }
+
+// Cancel the customer's own order before it is paid. The tracking token proves
+// this phone placed the order.
+export function cancelTrackedOrder(orderRef, trackingToken) {
+  return request(`/orders/${encodeURIComponent(orderRef)}/cancel`, {
+    method: 'POST',
+    headers: { 'X-Order-Tracking-Token': trackingToken },
+    body: JSON.stringify({ reason: 'Cancelled by customer' }),
+  })
+}

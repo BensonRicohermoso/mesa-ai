@@ -16,3 +16,11 @@ export function confirmPayment({ orderRef, method, amountTendered, referenceNumb
     body: JSON.stringify({ orderRef, method, amountTendered, referenceNumber, scannedAt }),
   })
 }
+
+// Cancel an order that has not been paid yet. reason is optional.
+export function cancelOrder(orderRef, reason) {
+  return request(`/orders/${encodeURIComponent(orderRef)}/cancel`, {
+    method: 'POST',
+    body: JSON.stringify(reason ? { reason } : {}),
+  })
+}

@@ -1,6 +1,8 @@
 import { confirmPayment, getOrderForCashier, listPendingPayments } from "./payments.service.js";
 import { invalidatePlanningCache } from "../ai/planning.service.js";
 import { extractOrderRef, parseScannedAt } from "../../lib/staff-orders.js";
+import { cancelUnpaidOrder } from "../../lib/order-cancel.js";
+import { normalizeCancelReason } from "../../lib/order-rules.js";
 
 function validationError(message) {
   const error = new Error(message); error.statusCode = 400; error.code = "VALIDATION_ERROR"; return error;
@@ -33,5 +35,15 @@ export async function postPayment(req, res, next) {
     });
     invalidatePlanningCache();
     res.status(201).json(result);
+  } catch (error) { next(error); }
+}
+
+// Cancel an order that is still waiting at the counter (wrong order, customer left).
+export async function postCancelOrder(req, res, next) {
+  try {
+    const orderRef = extractOrderRef(req.params.orderRef);
+    if (!orderRef) throw validationError("That is not a valid order reference.");
+    const reason = normalizeCancelReason(req.body?.reason);
+    res.json(await cancelUnpaidOrder({ orderRef, reason, staffId: req.auth.staff.id }));
   } catch (error) { next(error); }
 }

@@ -1,7 +1,7 @@
 /*
 check: migration_status.sql
 purpose: Read-only check of which migrations after 20261122100600 are applied
-         (20261124100000 through 20261201100000).
+         (20261124100000 through 20261201110000).
          Paste into the Supabase SQL Editor and run. It changes nothing.
          Each row looks for an object that only exists once that migration ran.
 */
@@ -45,6 +45,8 @@ FROM (
       NOT has_function_privilege('anon', 'public.set_staff_pin(uuid, text)', 'EXECUTE')
       AND NOT has_function_privilege('authenticated', 'public.set_staff_pin(uuid, text)', 'EXECUTE')
       AND NOT has_function_privilege('anon', 'public.verify_staff_pin(text, uuid, inet)', 'EXECUTE')
-      AND NOT has_function_privilege('anon', 'public.replace_menu_item_recipe(uuid, jsonb)', 'EXECUTE'))
+      AND NOT has_function_privilege('anon', 'public.replace_menu_item_recipe(uuid, jsonb)', 'EXECUTE')),
+    (13, '20261201110000_cancel_unpaid_orders',
+      to_regprocedure('public.cancel_unpaid_order(text, text, uuid, uuid)') IS NOT NULL)
 ) AS checks(sort_order, migration, applied)
 ORDER BY sort_order;

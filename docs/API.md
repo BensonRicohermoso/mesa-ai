@@ -146,7 +146,21 @@ Returns the same customer-safe order shape plus status timestamps.
 
 `realtimeTopic` is the public Supabase Realtime broadcast channel for this order. The `orders_broadcast_tracking_change` trigger (migration `20261129120000`) sends an `order_status_changed` event on it whenever the order or payment status changes. The tracking page refetches this endpoint on each event and polls every 5 seconds when realtime is unavailable (every 30 seconds while the channel is live).
 
+Cancelled orders also return `cancelledAt`.
+
 **Error:** `404 ORDER_NOT_FOUND`
+
+## POST `/api/orders/:orderRef/cancel` — **Not yet tested against Supabase**
+
+Lets the customer cancel their own order before paying. The tracking token must be sent in the `X-Order-Tracking-Token` header (the `?token=` query is not accepted here). Body is optional: `{ "reason": "..." }` (up to 200 characters).
+
+**Success:** `200`
+
+```json
+{ "ok": true, "orderRef": "ORD-20261201-0001", "orderStatus": "cancelled", "paymentStatus": "unpaid", "cancelledAt": "...", "cancelReason": "Cancelled by customer" }
+```
+
+**Errors:** `400 VALIDATION_ERROR`, `403 ORDER_TRACKING_FORBIDDEN` (missing or malformed token), `404 ORDER_NOT_FOUND` (unknown order or wrong token), `409 CANCEL_NOT_ALLOWED` (already paid, expired or cancelled)
 
 ## POST `/api/menu/images` (admin) — **Not yet tested against Supabase**
 
@@ -289,6 +303,16 @@ GCash uses `"method": "gcash"` and `"referenceNumber"` (4-40 letters, digits or 
 
 **Errors:** `400 VALIDATION_ERROR`, `404 ORDER_NOT_FOUND`, `409 PAYMENT_NOT_ALLOWED`, `409 INSUFFICIENT_TENDERED`
 
+### POST `/api/payments/orders/:orderRef/cancel` (admin, cashier)
+
+Cancels an order that is still `pending` and `unpaid` (wrong order, duplicate, customer left). Body is optional: `{ "reason": "Customer left" }` (up to 200 characters). The order moves to `cancelled`, and `cancelled_at`, `cancel_reason` and `cancelled_by` are recorded with a status history row. Paid orders cannot be cancelled; refunds are not in v1.
+
+**Success:** `200` with the same shape as the customer cancel above (`cancelReason` defaults to "Cancelled by cashier").
+
+**Errors:** `400 VALIDATION_ERROR`, `404 ORDER_NOT_FOUND`, `409 CANCEL_NOT_ALLOWED`
+
+Staff order shapes now also include `cancelledAt` and `cancelReason`.
+
 ### GET `/api/kitchen/orders` (admin, kitchen)
 
 Paid orders in `confirmed`, `preparing` or `ready`, oldest payment first: `{ "orders": [ ... ] }`.
@@ -298,6 +322,10 @@ Paid orders in `confirmed`, `preparing` or `ready`, oldest payment first: `{ "or
 Body `{ "status": "preparing" | "ready" | "completed" }`. Allowed moves: confirmed to preparing, preparing to ready, ready to completed.
 
 **Errors:** `400 VALIDATION_ERROR`, `404 ORDER_NOT_FOUND`, `409 INVALID_STATUS_TRANSITION`, `409 UNPAID_ORDER`
+
+### Unpaid-order expiry job
+
+The server calls `expire_unpaid_orders()` every minute from `server/src/jobs/expire-unpaid-orders.job.js`, starting when it boots, so unpaid orders expire even when no cashier screen is open. The cashier endpoints and the customer order lookup also expire overdue orders on demand, and `cancel_unpaid_order()` does the same before it checks the order.
 
 ### Realtime
 
