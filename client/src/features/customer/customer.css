@@ -79,7 +79,7 @@
   font-size: 0.85rem;
   letter-spacing: 0.04em;
 }
-.cx-order-banner .cx-eyebrow { color: rgba(255, 255, 255, 0.72); }
+.cx-order-banner .cx-eyebrow { color: rgb(var(--white-rgb) / 0.72); }
 .cx-banner-link { margin-left: auto; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; }
 
 .cx-sticky {
@@ -220,7 +220,7 @@
   place-items: center;
   min-width: 1.7rem;
   height: 1.7rem;
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  border: 1px solid rgb(var(--white-rgb) / 0.5);
   letter-spacing: 0;
 }
 .cx-cart-fab-total { margin-left: auto; letter-spacing: 0.04em; font-variant-numeric: lining-nums tabular-nums; }
@@ -364,3 +364,7 @@
   .cx-item { grid-template-columns: 8rem 1fr; }
   .cx-item-media { width: 8rem; height: 8rem; }
 }
+
+.cx-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.cx-theme .theme-toggle-option { min-width: 3rem; padding: 0 0.6rem; }
+.cx-qr { background: #ffffff; }

@@ -4,6 +4,7 @@ import { useAuth } from '../../context/useAuth.js'
 import { PinPadModal } from '../../features/auth/PinPadModal.jsx'
 import { StaffAvatar } from '../components/StaffAvatar.jsx'
 import './station.css'
+import { ThemeToggle } from '../theme/ThemeToggle.jsx'
 
 const STATUS_LABELS = {
   live: 'Live',
@@ -42,6 +43,7 @@ export function StationShell({ eyebrow, brandScript, tone = 'light', indicator, 
         </div>
         <div className="st-header-actions">
           {indicator}
+          <ThemeToggle />
           <span className="st-operator">
             <StaffAvatar name={session?.staff?.fullName} photoUrl={session?.staff?.photoUrl} size="sm" />
             <span className="st-operator-name">{session?.staff?.fullName || 'Operator'}</span>
