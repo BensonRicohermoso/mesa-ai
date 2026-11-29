@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types'
 import { useState } from 'react'
+import { StaffAvatar } from '../../shared/components/StaffAvatar.jsx'
 
 export function LockScreen({ staff, shiftRemainingFormatted, onUnlock, onSignOut }) {
   const [pin, setPin] = useState('')
@@ -58,6 +59,7 @@ export function LockScreen({ staff, shiftRemainingFormatted, onUnlock, onSignOut
           </span>
         </div>
 
+        <StaffAvatar name={staff?.fullName} photoUrl={staff?.photoUrl} size="xl" className="lock-avatar" />
         <h1 id="lock-title">Welcome back, {staff?.fullName || 'Staff'}.</h1>
         <p className="login-intro">
           Terminal is secured for this 6-hour shift. Enter your 4-digit PIN to resume your shift.
@@ -136,6 +138,7 @@ LockScreen.propTypes = {
     id: PropTypes.string,
     fullName: PropTypes.string,
     role: PropTypes.string,
+    photoUrl: PropTypes.string,
   }),
   shiftRemainingFormatted: PropTypes.string,
   onUnlock: PropTypes.func.isRequired,

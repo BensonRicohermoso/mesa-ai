@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types'
 import { useEffect, useState } from 'react'
 import { getActiveStaffList } from './authClient.js'
+import { StaffAvatar } from '../../shared/components/StaffAvatar.jsx'
 
 function PinPadModalContent({ onClose, onSwitchSuccess, activeStaffId }) {
   const [pin, setPin] = useState('')
@@ -131,6 +132,7 @@ function PinPadModalContent({ onClose, onSwitchSuccess, activeStaffId }) {
                   disabled={isSubmitting}
                   title={!staff.hasPin ? 'No PIN set — cannot switch to this staff member' : undefined}
                 >
+                  <StaffAvatar name={staff.fullName} photoUrl={staff.photoUrl} size="lg" className="chip-avatar" />
                   <strong>{staff.fullName}</strong>
                   <span className="chip-role">{staff.role}</span>
                   {!staff.hasPin && <span className="chip-no-pin">No PIN</span>}

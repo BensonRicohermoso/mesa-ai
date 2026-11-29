@@ -2408,3 +2408,31 @@ select.form-input option {
     height: 72px;
   }
 }
+
+/* ── Staff photos ───────────────────────────────────────────────────────── */
+
+.staff-photo-field {
+  grid-template-columns: 6rem minmax(0, 1fr);
+}
+
+.staff-photo-preview {
+  display: grid;
+  place-items: center;
+  width: 6rem;
+  height: 6rem;
+  background: #181818;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+}
+
+.owner-station-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 480px) {
+  .staff-photo-field {
+    grid-template-columns: 6rem minmax(0, 1fr);
+  }
+}

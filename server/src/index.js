@@ -39,9 +39,10 @@ app.use(cors({
   },
   credentials: true,
 }));
-// Menu photo uploads carry a base64 image, so that one route gets a larger
+// Menu and staff photo uploads carry a base64 image, so those routes get a larger
 // body limit. It runs first; the default parser skips already-parsed bodies.
 app.use("/api/menu/images", express.json({ limit: "5mb" }));
+app.use("/api/staff/photos", express.json({ limit: "5mb" }));
 app.use(express.json());
 
 app.get("/api/health", (_req, res) => {

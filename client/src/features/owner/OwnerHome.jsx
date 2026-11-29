@@ -4,6 +4,7 @@ import { PinPadModal } from '../auth/PinPadModal.jsx'
 import { StationSettingsModal } from './components/StationSettingsModal.jsx'
 import { AnalyticsToolbar } from './components/AnalyticsToolbar.jsx'
 import { getPresetDateRange } from './utils/analyticsFormatters.js'
+import { StaffAvatar } from '../../shared/components/StaffAvatar.jsx'
 import './owner.css'
 
 const MenuManagement = lazy(() => import('./components/MenuManagement.jsx').then((m) => ({ default: m.MenuManagement })))
@@ -184,6 +185,7 @@ export function OwnerHome() {
 
           <footer className="owner-station-strip no-print">
             <span className="owner-station-meta">
+              <StaffAvatar name={session?.staff?.fullName} photoUrl={session?.staff?.photoUrl} size="sm" />
               {session?.staff?.fullName || 'Operator'} &bull;{' '}
               <span className="owner-role">{session?.staff?.role || 'admin'}</span> &bull;{' '}
               {shiftRemainingFormatted || 'Shift in progress'}

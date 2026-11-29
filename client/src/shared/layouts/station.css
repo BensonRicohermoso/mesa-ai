@@ -166,3 +166,18 @@
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
+
+/* Signed-in operator, shown beside the header actions. */
+.st-operator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--text-sm, 0.875rem);
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .st-operator-name {
+    display: none;
+  }
+}

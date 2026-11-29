@@ -163,6 +163,14 @@ Response `201`:
 
 Save `imageUrl` on the item with `POST /api/menu/items` or `PUT /api/menu/items/:id`. Errors: `400 VALIDATION_ERROR`, `503 STORAGE_NOT_READY` (bucket missing), `502 IMAGE_UPLOAD_FAILED`.
 
+## Staff photos — **Not yet tested against Supabase**
+
+Requires migration `20261130110000_staff_photos.sql` (adds `staff_profiles.photo_url` and the public `staff-photos` bucket).
+
+- `POST /api/staff/photos` (admin). Body `{ "dataUrl": "data:image/jpeg;base64,..." }`, same rules as menu photos (JPEG/PNG/WebP, 3 MB, bytes must match the type). Returns `201 { "photoUrl": "https://.../staff-photos/staff/<uuid>.jpg", "path": "staff/<uuid>.jpg" }`. Errors: `400 VALIDATION_ERROR`, `503 STAFF_PHOTOS_NOT_READY`, `502 IMAGE_UPLOAD_FAILED`.
+- `POST /api/staff` and `PUT /api/staff/:id` accept `photoUrl`: an `http(s)` link or a site path starting with `/` (for example `/staff-photos/cashier.jpg`). `null` or `""` removes the photo.
+- `GET /api/staff` records, the `staff` object from login, refresh, PIN switch and `GET /api/auth/me`, and `GET /api/auth/staff` rows now include `photoUrl` (null when unset). `GET /api/auth/staff` rows also include `hasPin`.
+
 ## Error Shape
 
 ```json

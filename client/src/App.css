@@ -1251,3 +1251,19 @@ button {
   font: 600 var(--text-sm) / 1.4 var(--font-sans);
   color: var(--muted-gray);
 }
+
+/* ── Staff photos ───────────────────────────────────────────────────────── */
+.staff-chip .chip-avatar {
+  justify-self: center;
+  margin-bottom: 0.15rem;
+}
+.staff-chip.active .chip-avatar {
+  border-color: rgba(0, 0, 0, 0.25);
+}
+.staff-chip--no-pin .chip-avatar img {
+  filter: grayscale(1);
+}
+.lock-card .lock-avatar {
+  justify-self: center;
+  border-color: rgba(255, 255, 255, 0.35);
+}
