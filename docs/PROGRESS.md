@@ -1,6 +1,6 @@
 # MESA-AI Progress
 
-**Last updated:** 2026-11-27
+**Last updated:** 2026-11-29
 
 MESA-AI currently has the repository structure, Supabase setup, seven applied database migrations (plus two pending migrations: `20261124100000_staff_pin.sql` and `20261125100000_fix_drinks_category_and_order_check.sql`), a development menu-and-table seed, and a fully tested customer ordering API for menu lookup, table lookup, order creation, idempotency, validation failures, and order retrieval. Customer UI and the remaining fulfillment, analytics, management, and deployment work are still ahead.
 
@@ -12,8 +12,8 @@ MESA-AI currently has the repository structure, Supabase setup, seven applied da
 | Database | Done |
 | Ordering API | Done |
 | Customer UI | Not started |
-| Cashier POS | Not started |
-| Kitchen Display | Not started |
+| Cashier POS | Done (unverified against live DB) |
+| Kitchen Display | Done (unverified against live DB) |
 | Order tracking | Not started |
 | Analytics functions | Not started |
 | Auth and management (Dev 2) | In progress |
@@ -31,8 +31,8 @@ MESA-AI currently has the repository structure, Supabase setup, seven applied da
 - [x] Order API: POST `/api/orders`, GET menu, GET table, GET order by ref
 - [ ] Customer menu and cart UI
 - [ ] Order confirmation page with order QR
-- [ ] Cashier API and POS (scan QR, cash and GCash, handling time)
-- [ ] Socket.IO and Kitchen Display
+- [x] Cashier API and POS (scan QR, cash and GCash, handling time)
+- [x] Supabase Realtime and Kitchen Display
 - [ ] Customer order tracking (live)
 - [ ] Auto-expire unpaid orders job
 - [ ] Analytics functions (sales, gross profit, peak hours, cashier metrics, kitchen performance)
@@ -90,6 +90,15 @@ Customer menu and cart UI at `/t/:tableCode`.
 - Google Sheet submission: December 5, 2026
 
 ## Changelog
+
+### 2026-11-29
+
+- Added the cashier POS at `/cashier`: handheld-scanner or camera QR scan (BarcodeDetector with a jsQR fallback), pending payment queue, cash with quick tender and change, GCash reference, receipt with handling time.
+- Added the kitchen display at `/kitchen`: New, Preparing and Ready columns, time since payment, late flag after 15 minutes, one-tap status moves, optional chime for new paid orders.
+- Added `GET /api/payments/pending`, `GET /api/payments/orders/:orderRef` and `GET /api/kitchen/orders`; payments now record `scanned_at` and `handling_seconds` and return change given.
+- Added migration `20261129100000_cashier_kitchen_realtime.sql`: new `confirm_order_payment` signature, execute revoked from anon/authenticated on the payment and status RPCs, active-staff SELECT policy and realtime publication for `orders`.
+- Login now opens the signed-in role's station (admin to `/owner`, cashier to `/cashier`, kitchen to `/kitchen`).
+- Verified: server unit tests (`node --test tests/staff-orders.test.js tests/critical-rules.test.js`, 9/9), client `vite build` and `oxlint` on new files, and a browser run against a mocked API. Not yet run against the live Supabase project.
 
 ### 2026-11-27
 
