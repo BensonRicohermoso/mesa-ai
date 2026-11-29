@@ -24,9 +24,9 @@
 | 18 | `20261130110000_staff_photos.sql` | Add `staff_profiles.photo_url` and the public `staff-photos` Storage bucket (3 MB, JPEG/PNG/WebP). | Claude | 2026-11-30 | Applied | Verified 2026-11-30 |
 | 19 | `20261201100000_revoke_public_execute_on_definer_functions.sql` | Revoke `anon` and `authenticated` execute on `set_staff_pin`, `verify_staff_pin`, `replace_menu_item_recipe` and the consumption snapshot trigger function, so only the Express API can call them. | Claude | 2026-12-01 | Applied | Verified 2026-11-30 |
 | 20 | `20261201110000_cancel_unpaid_orders.sql` | Add `cancel_unpaid_order()` (cashier or customer cancels a pending, unpaid order with a reason; service role only) and `orders.cancelled_by`. | Claude | 2026-12-01 | Applied | Verified 2026-11-30 |
-| 21 | `20261202100000_schedule_expire_unpaid_orders.sql` | Enable `pg_cron` and run `expire_unpaid_orders()` every minute (job `expire-unpaid-orders`), so unpaid orders still expire while the free-tier API is asleep. Check with the queries in the file header. | Claude | 2026-12-02 | Pending | — |
+| 21 | `20261202100000_schedule_expire_unpaid_orders.sql` | Enable `pg_cron` and run `expire_unpaid_orders()` every minute (job `expire-unpaid-orders`), so unpaid orders still expire while the free-tier API is asleep. Check with the queries in the file header. | Claude | 2026-12-02 | Applied | Verified 2026-11-30 |
 
-Migrations 8–14 were confirmed applied on 2026-11-29 and migrations 15–20 on 2026-11-30 with `supabase/checks/migration_status.sql` (every row `true`); their exact application dates were not recorded. That check covers migrations 8–20: run it after applying anything and update the Status column from its output. Migration 21 is not in the check; confirm it with the queries in its file header. "Unconfirmed" means nobody has run the check since the migration was written.
+Migrations 8–14 were confirmed applied on 2026-11-29 and migrations 15–20 on 2026-11-30 with `supabase/checks/migration_status.sql` (every row `true`); their exact application dates were not recorded. That check covers migrations 8–20: run it after applying anything and update the Status column from its output. Migration 21 is not in the check; it was confirmed on 2026-11-30 with the queries in its file header. "Unconfirmed" means nobody has run the check since the migration was written.
 
 ## Seed Data
 
