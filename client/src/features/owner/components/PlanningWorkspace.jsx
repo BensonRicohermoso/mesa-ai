@@ -5,8 +5,13 @@ import { getMenuItems } from '../../../shared/api/menuApi.js'
 import { getPlanningEvents } from '../../../shared/api/advisorApi.js'
 import { postAiPlanning, acknowledgePlanningRecommendation, getPlanningAcknowledgements } from '../../../shared/api/aiApi.js'
 import { loadStoredSession } from '../../auth/authClient.js'
+import { SuppliersPanel } from './planning/SuppliersPanel.jsx'
+import { StockCountPanel } from './planning/StockCountPanel.jsx'
+import { PlanningEventsPanel } from './planning/PlanningEventsPanel.jsx'
+import './planning/planningSetup.css'
 
 const units = ['g', 'ml', 'piece', 'pack', 'portion']
+const SETUP_TABS = [['ingredients', 'Ingredients & recipes'], ['suppliers', 'Suppliers'], ['counts', 'Stock counts'], ['events', 'Promotions & closures']]
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
 const Field = ({ label, children }) => <label className="planning-field"><span>{label}</span>{children}</label>
 async function exportCsv(type, dateValue) { const token = loadStoredSession()?.accessToken || ''; const response = await fetch((import.meta.env.VITE_API_URL || 'http://localhost:5000') + '/api/ai/planning/export?type=' + type + '&date=' + dateValue, { headers: { Authorization: 'Bearer ' + token } }); if (!response.ok) throw new Error('Export could not be created.'); const href = URL.createObjectURL(await response.blob()); const link = document.createElement('a'); link.href = href; link.download = type + '-' + dateValue + '.csv'; link.click(); URL.revokeObjectURL(href) }
@@ -27,6 +32,9 @@ export function PlanningWorkspace() {
   const [ingredient, setIngredient] = useState({ name: '', baseUnit: 'g', onHandQuantity: 0, parLevelQuantity: 0, unitCost: 0, leadTimeDays: 0, supplierId: '' })
   const [selectedMenu, setSelectedMenu] = useState('')
   const [recipe, setRecipe] = useState([])
+  // Inventory setup is split into tabs; the ingredient form and the Recipes panel share the 'ingredients' tab.
+  const [setupTab, setSetupTab] = useState('ingredients')
+  const planStale = useRef(false)
   // Which setup section a "Setup needed" link should bring into view once the setup view renders.
   const pendingSectionRef = useRef(null)
   const fail = (err) => setError(err?.message || 'The request could not be completed.')
@@ -51,7 +59,9 @@ export function PlanningWorkspace() {
   }, [view])
   const openSetupWarning = (warning) => {
     if (warning.type === 'missing_recipe' && warning.entityId) setSelectedMenu(warning.entityId)
-    pendingSectionRef.current = warning.type === 'missing_recipe' ? 'recipes' : 'ingredients'
+    const tab = { missing_supplier: 'suppliers', stale_count: 'counts' }[warning.type] || 'ingredients'
+    setSetupTab(tab)
+    pendingSectionRef.current = tab === 'ingredients' ? (warning.type === 'missing_recipe' ? 'recipes' : 'ingredients') : null
     setView('setup')
   }
   const facts = planning?.facts
@@ -68,10 +78,17 @@ export function PlanningWorkspace() {
       await Promise.all([loadSetup(), loadPlan(true)])
     } catch (err) { fail(err) }
   }
+  // Setup changes refresh the setup lists right away and rebuild the plan once the owner returns to it.
+  const setupChanged = useCallback(async () => { planStale.current = true; await loadSetup() }, [loadSetup])
+  useEffect(() => { if (view === 'plan' && planStale.current) { planStale.current = false; loadPlan(true) } }, [view, loadPlan])
   const navigateAction = (action) => { const alert = (facts?.alerts || []).find((item) => item.recommendationKey === action.recommendationKey); if (alert?.type === 'stock') document.getElementById('purchase-list')?.scrollIntoView({ behavior: 'smooth' }); else setView('setup') }
-  return <div className="planning-workspace">
+  return <div className="planning-workspace" data-setup-tab={view === 'setup' ? setupTab : undefined}>
     {error && <div className="mgmt-error" role="alert">{error}</div>}
     <nav className="planning-nav"><button className={view === 'plan' ? 'planning-nav__active' : ''} onClick={() => setView('plan')}>Service plan</button><button className={view === 'setup' ? 'planning-nav__active' : ''} onClick={() => setView('setup')}>Inventory setup</button></nav>
+    {view === 'setup' && <nav className="planning-subnav" aria-label="Inventory setup">{SETUP_TABS.map(([key, label]) => <button key={key} className={setupTab === key ? 'is-active' : ''} aria-current={setupTab === key ? 'page' : undefined} onClick={() => setSetupTab(key)}>{label}</button>)}</nav>}
+    {view === 'setup' && setupTab === 'suppliers' && <SuppliersPanel suppliers={suppliers} ingredients={ingredients} onChanged={setupChanged} onError={fail}/>}
+    {view === 'setup' && setupTab === 'counts' && <StockCountPanel ingredients={ingredients} onChanged={setupChanged} onError={fail}/>}
+    {view === 'setup' && setupTab === 'events' && <PlanningEventsPanel onChanged={() => { planStale.current = true }} onError={fail}/>}
     {view === 'plan' ? <section className="planning-board">
       <header className="planning-hero"><div><h2>Service plan</h2><p>Verified prep, purchasing, and gross-profit guidance.</p></div><div className="planning-controls"><div className="planning-segment">{[30, 60, 90].map((day) => <button key={day} className={horizon === day ? 'is-active' : ''} onClick={() => setHorizon(day)}>{day} days</button>)}</div><button className="action-pill" onClick={() => loadPlan(true)}>Refresh</button></div></header>
       {loading ? <div className="mgmt-empty">Building verified planning calculations…</div> : <><section className="planning-metrics"><Metric label="Expected orders" value={facts?.forecast.expectedOrders}/><Metric label="Gross sales" value={formatPhp(facts?.forecast.expectedGrossSales || 0)}/><Metric label="Gross profit" value={formatPhp(facts?.forecast.expectedGrossProfit || 0)}/><Metric label="Gross margin" value={(facts?.forecast.expectedGrossMarginPct || 0).toFixed(1) + '%'} note={(facts?.forecast.confidence || 'low') + ' confidence'}/></section>
