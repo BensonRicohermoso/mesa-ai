@@ -12,7 +12,7 @@ const LATE_AFTER_SECONDS = 15 * 60
 const COLUMNS = [
   { status: 'confirmed', title: 'New', hint: 'Paid, not started', action: 'Start preparing', next: 'preparing', since: 'confirmedAt' },
   { status: 'preparing', title: 'Preparing', hint: 'On the line', action: 'Mark ready', next: 'ready', since: 'preparingAt' },
-  { status: 'ready', title: 'Ready', hint: 'Waiting for pickup', action: 'Complete', next: 'completed', since: 'readyAt' },
+  { status: 'ready', title: 'Ready', hint: 'Waiting to be served', action: 'Mark served', next: 'completed', since: 'readyAt' },
 ]
 
 // A short two-tone chime for new paid tickets, made with Web Audio so no file is needed.
