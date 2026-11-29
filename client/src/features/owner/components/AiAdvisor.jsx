@@ -74,7 +74,7 @@ export function AiAdvisor({
           setError({
             type: 'not-ready',
             message:
-              'Live analytics are not yet active. Switch to Preview mode to test AI Advisor with sample fixtures.',
+              "We couldn't reach your sales data for the AI Advisor. Check that the server is running, then try again.",
           })
         } else {
           setError({
@@ -162,7 +162,7 @@ export function AiAdvisor({
               className="action-pill"
               onClick={() => setLocalRetryCount((c) => c + 1)}
             >
-              Retry Live API
+              Try again
             </button>
           )}
           {error.type === 'not-ready' && onSwitchToPreview && (
@@ -171,7 +171,7 @@ export function AiAdvisor({
               className="action-pill action-pill--solid"
               onClick={onSwitchToPreview}
             >
-              Preview With Sample Fixtures
+              Show sample data
             </button>
           )}
         </div>

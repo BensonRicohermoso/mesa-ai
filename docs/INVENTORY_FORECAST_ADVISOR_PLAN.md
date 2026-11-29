@@ -1,6 +1,6 @@
 # MESA-AI: Inventory, Prep, and Profit Advisor Plan
 
-**Status:** Proposed  
+**Status:** Implemented as v1 on 2026-11-27 (kept as the design record). Current setup steps are in `docs/INVENTORY_ADVISOR_RELEASE.md`; the API is in `docs/API.md`.  
 **Audience:** Product, engineering, and restaurant owners  
 **Primary outcome:** Turn historical paid-order data into practical daily prep, ingredient-restock, and 30/60/90-day gross-profit guidance.
 

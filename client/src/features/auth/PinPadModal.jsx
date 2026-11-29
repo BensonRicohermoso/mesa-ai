@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { getActiveStaffList } from './authClient.js'
 import { StaffAvatar } from '../../shared/components/StaffAvatar.jsx'
 
@@ -7,6 +7,11 @@ function PinPadModalContent({ onClose, onSwitchSuccess, activeStaffId }) {
   const [pin, setPin] = useState('')
   const [staffList, setStaffList] = useState([])
   const [selectedStaff, setSelectedStaff] = useState(null)
+  // The keyboard handler is registered once, so it reads the current pick from a ref.
+  const selectedStaffRef = useRef(null)
+  useEffect(() => {
+    selectedStaffRef.current = selectedStaff
+  }, [selectedStaff])
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [loadError, setLoadError] = useState('')
@@ -65,7 +70,9 @@ function PinPadModalContent({ onClose, onSwitchSuccess, activeStaffId }) {
     setIsSubmitting(true)
     setError('')
     try {
-      await onSwitchSuccess(pinToVerify, selectedStaff?.id || null)
+      const staffId = selectedStaffRef.current?.id
+      if (!staffId) throw new Error('Choose a staff member first.')
+      await onSwitchSuccess(pinToVerify, staffId)
       onClose()
     } catch (err) {
       setError(err.message || 'Incorrect PIN. Please try again.')

@@ -180,16 +180,22 @@ export async function logout(accessToken) {
   })
 }
 
-// List active staff members for terminal quick-switching
-export async function getActiveStaffList() {
-  return request('/auth/staff')
+// The terminal's current session authorizes listing staff and PIN switching.
+function terminalAuthHeaders() {
+  const token = loadStoredSession()?.accessToken
+  return token ? { Authorization: `Bearer ${token}` } : {}
 }
 
-// Quick PIN switch on shared terminal
-export async function switchStaffByPin(pin, staffId = null) {
+// List active staff members for terminal quick-switching
+export async function getActiveStaffList() {
+  return request('/auth/staff', { headers: terminalAuthHeaders() })
+}
+
+// Quick PIN switch on shared terminal. staffId is required by the API.
+export async function switchStaffByPin(pin, staffId) {
   return request('/auth/pin-switch', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...terminalAuthHeaders() },
     body: JSON.stringify({ pin, staffId }),
   })
 }

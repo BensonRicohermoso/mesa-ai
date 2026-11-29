@@ -47,11 +47,13 @@ router.post("/auth/login", loginLimiter, postLogin);
 // POST /api/auth/refresh — silently refreshes an expired session
 router.post("/auth/refresh", postRefresh);
 
-// GET  /api/auth/staff   — active staff list for terminal staff switcher
-router.get("/auth/staff", getStaffList);
+// GET  /api/auth/staff   — active staff list for the terminal staff switcher.
+// Only a terminal that is already signed in may list staff or switch by PIN, so
+// a PIN on its own can never start a session.
+router.get("/auth/staff", authenticate, getStaffList);
 
-// POST /api/auth/pin-switch — fast POS staff switch by PIN (rate-limited)
-router.post("/auth/pin-switch", pinLimiter, postPinSwitch);
+// POST /api/auth/pin-switch — fast POS staff switch by PIN (signed-in terminal, rate-limited)
+router.post("/auth/pin-switch", pinLimiter, authenticate, postPinSwitch);
 
 // GET  /api/auth/me      — any authenticated staff member
 router.get("/auth/me", authenticate, getCurrentUser);

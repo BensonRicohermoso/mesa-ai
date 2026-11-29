@@ -136,7 +136,7 @@ export function AnalyticsReports({
       } else if (status === 404 || status === 501) {
         setError({
           type: 'not-ready',
-          message: 'Analytics API Pending Dev 1 Integration — /api/analytics/* endpoints are not yet active.',
+          message: "We couldn't reach your sales data. Check that the server is running, then try again.",
         })
       } else {
         setError({ type: 'server', message: err.message || 'Failed to load analytics data.' })
@@ -257,8 +257,7 @@ export function AnalyticsReports({
         <div className="mgmt-error">{error.message}</div>
         {error.type === 'not-ready' && (
           <p className="owner-subtitle">
-            Once Dev 1 mounts the analytics endpoints, click Retry Live API. In the meantime, toggle
-            Preview Fixtures to inspect all reports.
+            You can also look at the reports with sample data while the connection is down.
           </p>
         )}
         <div className="dashboard-error-actions">
@@ -268,7 +267,7 @@ export function AnalyticsReports({
               className="action-pill"
               onClick={() => setLocalRetryCount((c) => c + 1)}
             >
-              Retry Live API
+              Try again
             </button>
           )}
           {error.type === 'not-ready' && onSwitchToPreview && (
@@ -277,7 +276,7 @@ export function AnalyticsReports({
               className="action-pill action-pill--solid"
               onClick={onSwitchToPreview}
             >
-              Preview With Sample Fixtures
+              Show sample data
             </button>
           )}
         </div>
