@@ -157,6 +157,52 @@ Returns the same customer-safe order shape plus status timestamps.
 
 ---
 
+## Cashier and Kitchen Endpoints
+
+All require `Authorization: Bearer <access token>`. Order shapes for staff include `customerNotes` and status timestamps, never costs or tracking tokens. Order references are read from any text containing `ORD-YYYYMMDD-NNNN`, so a raw QR payload works.
+
+### GET `/api/payments/pending` (admin, cashier)
+
+Expires overdue unpaid orders, then returns up to 50 `pending` + `unpaid` orders, oldest first: `{ "orders": [ ... ] }`.
+
+### GET `/api/payments/orders/:orderRef` (admin, cashier)
+
+Looks up one order after a QR scan. Returns `{ "order": { ... }, "scannedAt": "<server time>" }`. Send `scannedAt` back with the payment to record cashier handling time.
+
+**Errors:** `400 VALIDATION_ERROR`, `404 ORDER_NOT_FOUND`
+
+### POST `/api/payments` (admin, cashier)
+
+```json
+{ "orderRef": "ORD-20261129-0001", "method": "cash", "amountTendered": 500, "scannedAt": "2026-11-29T08:00:00.000Z" }
+```
+
+GCash uses `"method": "gcash"` and `"referenceNumber"` (4-40 letters, digits or dashes) instead of `amountTendered`.
+
+**Success:** `201`
+
+```json
+{ "ok": true, "orderRef": "ORD-20261129-0001", "method": "cash", "amount": 430, "amountTendered": 500, "changeGiven": 70, "handlingSeconds": 38, "confirmedAt": "..." }
+```
+
+**Errors:** `400 VALIDATION_ERROR`, `404 ORDER_NOT_FOUND`, `409 PAYMENT_NOT_ALLOWED`, `409 INSUFFICIENT_TENDERED`
+
+### GET `/api/kitchen/orders` (admin, kitchen)
+
+Paid orders in `confirmed`, `preparing` or `ready`, oldest payment first: `{ "orders": [ ... ] }`.
+
+### PATCH `/api/kitchen/:orderRef/status` (admin, kitchen)
+
+Body `{ "status": "preparing" | "ready" | "completed" }`. Allowed moves: confirmed to preparing, preparing to ready, ready to completed.
+
+**Errors:** `400 VALIDATION_ERROR`, `404 ORDER_NOT_FOUND`, `409 INVALID_STATUS_TRANSITION`, `409 UNPAID_ORDER`
+
+### Realtime
+
+`20261129100000_cashier_kitchen_realtime.sql` adds `public.orders` to the `supabase_realtime` publication with a SELECT policy for active staff. The cashier and kitchen screens subscribe to `postgres_changes` on `orders` using the staff access token and refetch from the endpoints above on each event. They poll every 10 seconds when realtime is unavailable.
+
+---
+
 ## Analytics Endpoints
 
 > Implemented in `server/src/modules/analytics/`. All endpoints require an `admin` Bearer token. They read orders, order items, payments, tables, menu items, and staff profiles from Supabase and compute every KPI on the server. The client keeps the static preview fixtures (`analyticsPreviewData.js`) for the Preview toggle only.

@@ -1,0 +1,167 @@
+/* Floor terminal shell (cashier POS + kitchen display). Monochrome only. */
+.st-shell {
+  --st-bg: var(--off-white);
+  --st-surface: var(--white);
+  --st-ink: var(--black);
+  --st-muted: var(--muted-gray);
+  --st-line: var(--light-gray);
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--st-bg);
+  color: var(--st-ink);
+}
+
+.st-shell--dark {
+  --st-bg: var(--pure-black);
+  --st-surface: var(--dark-surface);
+  --st-ink: var(--white);
+  --st-muted: #9a9a9a;
+  --st-line: rgba(255, 255, 255, 0.14);
+}
+
+.st-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 1rem clamp(1rem, 3vw, 2.5rem);
+  border-bottom: 1px solid var(--st-line);
+}
+
+.st-eyebrow {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--st-muted);
+}
+
+.st-brand {
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  line-height: 1.1;
+}
+
+.st-brand-script {
+  font-family: var(--font-script);
+  font-size: 1.7rem;
+  letter-spacing: 0;
+  opacity: 0.65;
+  margin-left: 0.25rem;
+}
+
+.st-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.st-pill {
+  min-height: 2.4rem;
+  padding: 0 1rem;
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  background: transparent;
+  color: var(--st-ink);
+  border: 1px solid var(--st-line);
+  cursor: pointer;
+}
+
+.st-pill:hover {
+  border-color: var(--st-ink);
+}
+
+.st-pill--dark {
+  border-color: var(--st-ink);
+}
+
+.st-pill--dark:hover {
+  background: var(--st-ink);
+  color: var(--st-bg);
+}
+
+.st-quiet {
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  background: none;
+  border: 0;
+  color: var(--st-muted);
+  cursor: pointer;
+}
+
+.st-quiet:hover {
+  color: var(--st-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.st-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.4rem;
+  padding: 0 0.9rem;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  border: 1px solid var(--st-line);
+}
+
+.st-live-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+}
+
+.st-live--live .st-live-dot {
+  background: currentColor;
+  animation: st-pulse 2s ease-in-out infinite;
+}
+
+.st-live--polling,
+.st-live--connecting {
+  color: var(--st-muted);
+}
+
+@keyframes st-pulse {
+  50% { opacity: 0.25; }
+}
+
+.st-body {
+  flex: 1;
+  min-height: 0;
+  padding: clamp(1rem, 2.5vw, 2rem) clamp(1rem, 3vw, 2.5rem);
+}
+
+.st-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.8rem clamp(1rem, 3vw, 2.5rem);
+  border-top: 1px solid var(--st-line);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--st-muted);
+}
+
+.st-upper {
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}

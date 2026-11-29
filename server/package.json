@@ -8,6 +8,7 @@
     "start": "node src/index.js",
     "test:db": "node scripts/test-db.js",
     "test:critical": "node --test tests/critical-rules.test.js",
+    "test:fulfillment": "node --test tests/staff-orders.test.js",
     "test:analytics": "node --test tests/analytics.test.js"
   },
   "dependencies": {
