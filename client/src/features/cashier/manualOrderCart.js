@@ -26,3 +26,28 @@ export function setNotes(cart, menuItemId, notes) {
   const trimmed = String(notes ?? '').slice(0, MAX_LINE_NOTE_LENGTH)
   return cart.map((line) => (line.menuItemId === menuItemId ? { ...line, notes: trimmed } : line))
 }
+
+// Index every menu item from the categories payload by id.
+export function indexMenu(categories) {
+  const byId = new Map()
+  for (const category of categories || []) {
+    for (const item of category.items || []) byId.set(item.id, item)
+  }
+  return byId
+}
+
+// Join the cart with menu data for display. Prices here are only a preview:
+// the server prices the order again from the database when it is created.
+export function priceCart(cart, menuById) {
+  const lines = cart
+    .filter((line) => menuById.has(line.menuItemId))
+    .map((line) => {
+      const item = menuById.get(line.menuItemId)
+      return { ...line, name: item.name, unitPrice: item.price, lineTotal: roundCentavos(item.price * line.quantity) }
+    })
+  return {
+    lines,
+    itemCount: lines.reduce((sum, line) => sum + line.quantity, 0),
+    total: roundCentavos(lines.reduce((sum, line) => sum + line.lineTotal, 0)),
+  }
+}
