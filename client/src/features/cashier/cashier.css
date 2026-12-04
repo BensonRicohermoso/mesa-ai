@@ -547,3 +547,32 @@
   opacity: 0.55;
   cursor: default;
 }
+
+.mo {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.mo-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--black);
+}
+
+.mo-title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  line-height: 1.05;
+  margin: 0.25rem 0 0;
+}
+
+.mo-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(17rem, 1fr);
+  gap: clamp(1rem, 2.5vw, 2rem);
+  align-items: start;
+}
