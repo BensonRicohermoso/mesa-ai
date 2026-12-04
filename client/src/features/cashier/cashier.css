@@ -535,3 +535,15 @@
   opacity: 0.6;
   cursor: progress;
 }
+
+/* Manual order: counter entry for customers who did not use the table QR. */
+.pos-manual-open {
+  width: 100%;
+  min-height: 3rem;
+  margin-top: 0.9rem;
+}
+
+.pos-manual-open:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
