@@ -346,6 +346,15 @@ export function CashierPOS() {
     setLookupError('')
   }
 
+  // A manual order arrives unpaid, in the same shape as a scanned one, so it
+  // opens straight in the payment form.
+  function handleManualCreated(result) {
+    setIsManualOpen(false)
+    setActive({ order: result.order, scannedAt: result.scannedAt })
+    setPaidResult(null)
+    refresh()
+  }
+
   function handleNext() {
     setActive(null)
     setPaidResult(null)
