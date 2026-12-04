@@ -686,3 +686,74 @@
   border-color: var(--black);
   box-shadow: 0 0 0 1px var(--black);
 }
+
+.mo-empty {
+  margin: 0;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--light-gray);
+  border-bottom: 1px solid var(--light-gray);
+}
+
+.mo-line {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--light-gray);
+}
+
+.mo-line-main {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.95rem;
+}
+
+.mo-line-controls {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.mo-stepper {
+  display: inline-grid;
+  grid-template-columns: var(--tap-min) 2.25rem var(--tap-min);
+  align-items: center;
+  border: 1px solid var(--black);
+}
+
+.mo-stepper button {
+  height: var(--tap-min);
+  font-size: 1.1rem;
+  background: var(--white);
+  color: var(--black);
+  border: 0;
+  cursor: pointer;
+}
+
+.mo-stepper button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.mo-stepper span {
+  text-align: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.mo-note {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--tap-min);
+  padding: 0 0.75rem;
+  font: inherit;
+  font-size: 0.85rem;
+  border: 1px solid var(--light-gray);
+  background: var(--white);
+  color: var(--black);
+}
+
+.mo-hint {
+  margin: 0;
+  font-size: 0.75rem;
+}
