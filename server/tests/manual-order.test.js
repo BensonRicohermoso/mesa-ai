@@ -45,3 +45,12 @@ test("manual orders merge repeated items and keep notes, like QR orders", () => 
     { menuItemId: RICE, quantity: 3, notes: null },
   ]);
 });
+
+test("manual orders reject a missing table, empty cart, bad quantities and long keys", () => {
+  assertValidation(() => validateManualOrder(body({ tableCode: "" })), "tableCode");
+  assertValidation(() => validateManualOrder(body({ items: [] })), "items");
+  assertValidation(() => validateManualOrder(body({ items: [{ menuItemId: ADOBO, quantity: 0 }] })), "quantity");
+  assertValidation(() => validateManualOrder(body({ items: [{ menuItemId: "adobo", quantity: 1 }] })), "menuItemId");
+  assertValidation(() => validateManualOrder(body({ idempotencyKey: "x".repeat(101) })), "idempotencyKey");
+  assertValidation(() => validateManualOrder(null));
+});
