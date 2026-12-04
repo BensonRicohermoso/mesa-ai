@@ -320,6 +320,7 @@ export function CashierPOS() {
       return
     }
     setLookupError('')
+    setIsManualOpen(false)
     setIsLookingUp(true)
     setPaidResult(null)
     try {
@@ -357,6 +358,7 @@ export function CashierPOS() {
   }
 
   function handleNext() {
+    setIsManualOpen(false)
     setActive(null)
     setPaidResult(null)
     setLookupError('')
