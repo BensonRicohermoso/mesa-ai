@@ -54,3 +54,9 @@ test("manual orders reject a missing table, empty cart, bad quantities and long 
   assertValidation(() => validateManualOrder(body({ idempotencyKey: "x".repeat(101) })), "idempotencyKey");
   assertValidation(() => validateManualOrder(null));
 });
+
+test("manual orders never accept a client price", () => {
+  const result = validateManualOrder(body({ items: [{ menuItemId: ADOBO, quantity: 1, unitPrice: 1 }], total: 1 }));
+  assert.equal("total" in result, false);
+  assert.equal("unitPrice" in result.items[0], false);
+});
