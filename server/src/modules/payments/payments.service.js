@@ -1,6 +1,7 @@
 import { supabase } from "../../config/supabase.js";
 import { createAuthError } from "../../lib/errors.js";
 import { STAFF_ORDER_COLUMNS, formatPaymentResult, formatStaffOrder } from "../../lib/staff-orders.js";
+import { createOrder, getCustomerMenu } from "../orders/orders.service.js";
 
 // Expire overdue unpaid orders so the cashier never sees one that can no longer be paid.
 async function expireUnpaidOrders() {
@@ -19,6 +20,31 @@ export async function getOrderForCashier(orderRef) {
   if (error) throw error;
   if (!data) throw createAuthError(404, "ORDER_NOT_FOUND", "No order matches that reference.");
   return formatStaffOrder(data);
+}
+
+// Active tables and the orderable menu, for building a manual order at the counter.
+export async function getManualOrderOptions() {
+  const [{ data: tables, error }, categories] = await Promise.all([
+    supabase
+      .from("dining_tables")
+      .select("table_code,label")
+      .eq("is_active", true)
+      .order("table_code", { ascending: true }),
+    getCustomerMenu(),
+  ]);
+  if (error) throw error;
+  return {
+    tables: (tables || []).map((table) => ({ code: table.table_code, label: table.label })),
+    categories,
+  };
+}
+
+// Create an order on behalf of a walk-in customer. It goes through the same
+// create_order RPC as a QR order, so pricing, stock and table checks match,
+// and it starts pending + unpaid so the normal payment step sends it to the kitchen.
+export async function createManualOrder(validated) {
+  const { isNew, order } = await createOrder(validated);
+  return { isNew, order: await getOrderForCashier(order.orderRef) };
 }
 
 // List unpaid pending orders waiting at the counter, oldest first.

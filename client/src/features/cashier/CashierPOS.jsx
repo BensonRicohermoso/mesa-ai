@@ -6,6 +6,7 @@ import { useLiveOrders } from '../../shared/realtime/useLiveOrders.js'
 import { formatPeso } from '../../shared/utils/money.js'
 import { formatClock, formatElapsed } from '../../shared/utils/time.js'
 import { changeDue, extractOrderRef, quickTenderAmounts } from './paymentMath.js'
+import { ManualOrder } from './ManualOrder.jsx'
 import { QrScanner } from './QrScanner.jsx'
 import './cashier.css'
 
@@ -308,6 +309,7 @@ export function CashierPOS() {
   const [lookupError, setLookupError] = useState('')
   const [isLookingUp, setIsLookingUp] = useState(false)
   const [paidResult, setPaidResult] = useState(null)
+  const [isManualOpen, setIsManualOpen] = useState(false)
   const scanInputRef = useRef(null)
   const now = useNow()
 
@@ -318,6 +320,7 @@ export function CashierPOS() {
       return
     }
     setLookupError('')
+    setIsManualOpen(false)
     setIsLookingUp(true)
     setPaidResult(null)
     try {
@@ -337,7 +340,25 @@ export function CashierPOS() {
     if (scanValue.trim()) openOrder(scanValue)
   }
 
+  function openManualOrder() {
+    setIsManualOpen(true)
+    setIsCameraOpen(false)
+    setActive(null)
+    setPaidResult(null)
+    setLookupError('')
+  }
+
+  // A manual order arrives unpaid, in the same shape as a scanned one, so it
+  // opens straight in the payment form.
+  function handleManualCreated(result) {
+    setIsManualOpen(false)
+    setActive({ order: result.order, scannedAt: result.scannedAt })
+    setPaidResult(null)
+    refresh()
+  }
+
   function handleNext() {
+    setIsManualOpen(false)
     setActive(null)
     setPaidResult(null)
     setLookupError('')
@@ -390,6 +411,10 @@ export function CashierPOS() {
             </div>
           </form>
 
+          <button className="st-pill st-pill--dark pos-manual-open" type="button" onClick={openManualOrder} disabled={isManualOpen}>
+            + New manual order
+          </button>
+
           {isCameraOpen ? (
             <QrScanner
               onDetected={(value) => {
@@ -417,11 +442,16 @@ export function CashierPOS() {
         </section>
 
         <section className="pos-main" aria-label="Order and payment">
-          {!order ? (
+          {isManualOpen ? (
+            <ManualOrder onCreated={handleManualCreated} onClose={handleNext} />
+          ) : !order ? (
             <div className="pos-empty">
               <span className="st-eyebrow">Ready</span>
               <h2>Scan the customer&rsquo;s order QR.</h2>
-              <p>A handheld scanner works in the field on the left. You can also use the camera or pick an order from the queue.</p>
+              <p>
+                A handheld scanner works in the field on the left. You can also use the camera or pick an order from the queue.
+                If the customer did not order from the table QR, use <strong>New manual order</strong>.
+              </p>
             </div>
           ) : paidResult ? (
             <Receipt result={paidResult} order={order} onNext={handleNext} />

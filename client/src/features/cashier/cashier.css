@@ -535,3 +535,235 @@
   opacity: 0.6;
   cursor: progress;
 }
+
+/* Manual order: counter entry for customers who did not use the table QR. */
+.pos-manual-open {
+  width: 100%;
+  min-height: 3rem;
+  margin-top: 0.9rem;
+}
+
+.pos-manual-open:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.mo {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.mo-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--black);
+}
+
+.mo-title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  line-height: 1.05;
+  margin: 0.25rem 0 0;
+}
+
+.mo-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(17rem, 1fr);
+  gap: clamp(1rem, 2.5vw, 2rem);
+  align-items: start;
+}
+
+.mo-menu {
+  display: grid;
+  gap: 1.25rem;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.mo-category h3 {
+  margin: 0 0 0.5rem;
+}
+
+.mo-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.5rem;
+}
+
+.mo-item {
+  position: relative;
+  width: 100%;
+  min-height: 4.5rem;
+  display: grid;
+  align-content: space-between;
+  gap: 0.35rem;
+  padding: 0.75rem;
+  text-align: left;
+  font-family: var(--font-sans);
+  background: var(--off-white);
+  color: var(--black);
+  border: 1px solid var(--light-gray);
+  cursor: pointer;
+}
+
+.mo-item:hover:not(:disabled) {
+  border-color: var(--black);
+}
+
+.mo-item:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.mo-item--added {
+  border-color: var(--black);
+  box-shadow: inset 0 0 0 1px var(--black);
+}
+
+.mo-item-name {
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.25;
+  padding-right: 1.75rem;
+}
+
+.mo-item-price {
+  font-size: 0.8rem;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--muted-gray);
+}
+
+.mo-item-count {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  display: grid;
+  place-items: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--black);
+  color: var(--white);
+}
+
+.mo-ticket {
+  display: grid;
+  gap: 1rem;
+}
+
+.mo-ticket .pos-ticket-total {
+  margin-top: 0;
+}
+
+.pos-field select,
+.pos-field textarea {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 0.6rem 0.75rem;
+  font: inherit;
+  border: 1px solid var(--light-gray);
+  background: var(--white);
+  color: var(--black);
+}
+
+.pos-field textarea {
+  resize: vertical;
+}
+
+.pos-field select:focus,
+.pos-field textarea:focus,
+.mo-note:focus {
+  outline: none;
+  border-color: var(--black);
+  box-shadow: 0 0 0 1px var(--black);
+}
+
+.mo-empty {
+  margin: 0;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--light-gray);
+  border-bottom: 1px solid var(--light-gray);
+}
+
+.mo-line {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--light-gray);
+}
+
+.mo-line-main {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.95rem;
+}
+
+.mo-line-controls {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.mo-stepper {
+  display: inline-grid;
+  grid-template-columns: var(--tap-min) 2.25rem var(--tap-min);
+  align-items: center;
+  border: 1px solid var(--black);
+}
+
+.mo-stepper button {
+  height: var(--tap-min);
+  font-size: 1.1rem;
+  background: var(--white);
+  color: var(--black);
+  border: 0;
+  cursor: pointer;
+}
+
+.mo-stepper button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.mo-stepper span {
+  text-align: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.mo-note {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--tap-min);
+  padding: 0 0.75rem;
+  font: inherit;
+  font-size: 0.85rem;
+  border: 1px solid var(--light-gray);
+  background: var(--white);
+  color: var(--black);
+}
+
+.mo-hint {
+  margin: 0;
+  font-size: 0.75rem;
+}
+
+@media (max-width: 1100px) {
+  .mo-body {
+    grid-template-columns: 1fr;
+  }
+
+  .mo-menu {
+    max-height: none;
+  }
+}

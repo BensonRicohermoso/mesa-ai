@@ -303,6 +303,24 @@ GCash uses `"method": "gcash"` and `"referenceNumber"` (4-40 letters, digits or 
 
 **Errors:** `400 VALIDATION_ERROR`, `404 ORDER_NOT_FOUND`, `409 PAYMENT_NOT_ALLOWED`, `409 INSUFFICIENT_TENDERED`
 
+### GET `/api/payments/manual-order/options` (admin, cashier)
+
+Everything the counter needs to enter an order by hand: active tables and the same menu the customer page shows.
+
+```json
+{ "tables": [{ "code": "T01", "label": "Table 1" }], "categories": [{ "id": "...", "name": "Mains", "sortOrder": 1, "items": [{ "id": "...", "name": "Chicken Adobo", "description": null, "imageUrl": null, "price": 185, "isAvailable": true }] }] }
+```
+
+### POST `/api/payments/orders` (admin, cashier)
+
+Creates an order for a customer who did not order from the table QR (manual order). The body and rules are the same as the customer `POST /api/orders`: `tableCode`, `idempotencyKey` (up to 100 characters), optional `customerNotes`, and 1-30 `items` of `{ menuItemId, quantity, notes? }`. It runs through `create_order()`, so prices come from the database and inactive or sold-out items are rejected. The server prefixes the key with `pos:`, so a cashier key never matches a customer order.
+
+The order starts `pending` + `unpaid` like any QR order and reaches the kitchen only after `POST /api/payments`. Unpaid manual orders expire on the normal timer.
+
+**Success:** `201` (or `200` when the same `idempotencyKey` is sent again) with `{ "order": { ...staff order shape }, "scannedAt": "<server time>" }`, the same shape as the order lookup, so the cashier can take payment straight away.
+
+**Errors:** `400 VALIDATION_ERROR`, `404 TABLE_INVALID`, `404 ITEM_MISSING`, `409 ITEM_INACTIVE`, `409 ITEM_SOLD_OUT`
+
 ### POST `/api/payments/orders/:orderRef/cancel` (admin, cashier)
 
 Cancels an order that is still `pending` and `unpaid` (wrong order, duplicate, customer left). Body is optional: `{ "reason": "Customer left" }` (up to 200 characters). The order moves to `cancelled`, and `cancelled_at`, `cancel_reason` and `cancelled_by` are recorded with a status history row. Paid orders cannot be cancelled; refunds are not in v1.
