@@ -1,0 +1,31 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { MANUAL_ORDER_KEY_PREFIX, validateManualOrder } from "../src/modules/payments/payments.validators.js";
+
+const ADOBO = "3f1c2b9a-1d2e-4c3b-8a9f-0e1d2c3b4a59";
+const RICE = "7a6b5c4d-3e2f-4a1b-9c8d-7e6f5a4b3c2d";
+
+function body(overrides = {}) {
+  return {
+    tableCode: " T01 ",
+    idempotencyKey: "a1b2c3",
+    items: [{ menuItemId: ADOBO, quantity: 2 }],
+    ...overrides,
+  };
+}
+
+function assertValidation(fn, field) {
+  assert.throws(fn, (error) => {
+    assert.equal(error.statusCode, 400);
+    assert.equal(error.code, "VALIDATION_ERROR");
+    if (field) assert.equal(error.details?.field, field);
+    return true;
+  });
+}
+
+test("manual orders get a cashier-only idempotency key and a trimmed table code", () => {
+  const result = validateManualOrder(body());
+  assert.equal(result.tableCode, "T01");
+  assert.equal(result.idempotencyKey, `${MANUAL_ORDER_KEY_PREFIX}a1b2c3`);
+  assert.deepEqual(result.items, [{ menuItemId: ADOBO, quantity: 2, notes: null }]);
+});
