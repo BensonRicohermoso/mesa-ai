@@ -1,9 +1,11 @@
 import {
   confirmPayment,
+  createManualOrder,
   getManualOrderOptions,
   getOrderForCashier,
   listPendingPayments,
 } from "./payments.service.js";
+import { validateManualOrder } from "./payments.validators.js";
 import { invalidatePlanningCache } from "../ai/planning.service.js";
 import { extractOrderRef, parseScannedAt } from "../../lib/staff-orders.js";
 import { cancelUnpaidOrder } from "../../lib/order-cancel.js";
@@ -28,6 +30,15 @@ export async function getCashierOrder(req, res, next) {
 // Tables and menu for the counter's manual order form.
 export async function getManualOptions(_req, res, next) {
   try { res.json(await getManualOrderOptions()); } catch (error) { next(error); }
+}
+
+// Enter an order for a customer who did not order from the table QR. The order
+// is created unpaid; the cashier then takes payment with POST /api/payments.
+export async function postManualOrder(req, res, next) {
+  try {
+    const { isNew, order } = await createManualOrder(validateManualOrder(req.body));
+    res.status(isNew ? 201 : 200).json({ order, scannedAt: new Date().toISOString() });
+  } catch (error) { next(error); }
 }
 
 export async function postPayment(req, res, next) {
