@@ -6,6 +6,7 @@ import { useLiveOrders } from '../../shared/realtime/useLiveOrders.js'
 import { formatPeso } from '../../shared/utils/money.js'
 import { formatClock, formatElapsed } from '../../shared/utils/time.js'
 import { changeDue, extractOrderRef, quickTenderAmounts } from './paymentMath.js'
+import { ManualOrder } from './ManualOrder.jsx'
 import { QrScanner } from './QrScanner.jsx'
 import './cashier.css'
 
@@ -439,11 +440,16 @@ export function CashierPOS() {
         </section>
 
         <section className="pos-main" aria-label="Order and payment">
-          {!order ? (
+          {isManualOpen ? (
+            <ManualOrder onCreated={handleManualCreated} onClose={handleNext} />
+          ) : !order ? (
             <div className="pos-empty">
               <span className="st-eyebrow">Ready</span>
               <h2>Scan the customer&rsquo;s order QR.</h2>
-              <p>A handheld scanner works in the field on the left. You can also use the camera or pick an order from the queue.</p>
+              <p>
+                A handheld scanner works in the field on the left. You can also use the camera or pick an order from the queue.
+                If the customer did not order from the table QR, use <strong>New manual order</strong>.
+              </p>
             </div>
           ) : paidResult ? (
             <Receipt result={paidResult} order={order} onNext={handleNext} />
