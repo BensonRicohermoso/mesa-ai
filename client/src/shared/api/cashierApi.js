@@ -24,3 +24,8 @@ export function cancelOrder(orderRef, reason) {
     body: JSON.stringify(reason ? { reason } : {}),
   })
 }
+
+// Active tables and the orderable menu for a manual (counter) order.
+export function getManualOrderOptions() {
+  return request('/manual-order/options')
+}
