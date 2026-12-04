@@ -51,3 +51,11 @@ export function priceCart(cart, menuById) {
     total: roundCentavos(lines.reduce((sum, line) => sum + line.lineTotal, 0)),
   }
 }
+
+// Shape the cart for POST /api/payments/orders.
+export function toOrderItems(cart) {
+  return cart.map(({ menuItemId, quantity, notes }) => {
+    const note = String(notes || '').trim()
+    return note ? { menuItemId, quantity, notes: note } : { menuItemId, quantity }
+  })
+}
