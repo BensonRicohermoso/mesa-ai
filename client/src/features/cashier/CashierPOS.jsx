@@ -308,6 +308,7 @@ export function CashierPOS() {
   const [lookupError, setLookupError] = useState('')
   const [isLookingUp, setIsLookingUp] = useState(false)
   const [paidResult, setPaidResult] = useState(null)
+  const [isManualOpen, setIsManualOpen] = useState(false)
   const scanInputRef = useRef(null)
   const now = useNow()
 
@@ -335,6 +336,14 @@ export function CashierPOS() {
   function handleScanSubmit(event) {
     event.preventDefault()
     if (scanValue.trim()) openOrder(scanValue)
+  }
+
+  function openManualOrder() {
+    setIsManualOpen(true)
+    setIsCameraOpen(false)
+    setActive(null)
+    setPaidResult(null)
+    setLookupError('')
   }
 
   function handleNext() {
