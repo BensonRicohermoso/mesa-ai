@@ -408,6 +408,10 @@ export function CashierPOS() {
             </div>
           </form>
 
+          <button className="st-pill st-pill--dark pos-manual-open" type="button" onClick={openManualOrder} disabled={isManualOpen}>
+            + New manual order
+          </button>
+
           {isCameraOpen ? (
             <QrScanner
               onDetected={(value) => {
