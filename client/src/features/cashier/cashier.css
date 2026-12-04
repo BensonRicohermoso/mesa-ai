@@ -654,3 +654,35 @@
   background: var(--black);
   color: var(--white);
 }
+
+.mo-ticket {
+  display: grid;
+  gap: 1rem;
+}
+
+.mo-ticket .pos-ticket-total {
+  margin-top: 0;
+}
+
+.pos-field select,
+.pos-field textarea {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 0.6rem 0.75rem;
+  font: inherit;
+  border: 1px solid var(--light-gray);
+  background: var(--white);
+  color: var(--black);
+}
+
+.pos-field textarea {
+  resize: vertical;
+}
+
+.pos-field select:focus,
+.pos-field textarea:focus,
+.mo-note:focus {
+  outline: none;
+  border-color: var(--black);
+  box-shadow: 0 0 0 1px var(--black);
+}
