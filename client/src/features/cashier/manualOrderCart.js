@@ -59,3 +59,12 @@ export function toOrderItems(cart) {
     return note ? { menuItemId, quantity, notes: note } : { menuItemId, quantity }
   })
 }
+
+// Case-insensitive name filter that keeps category grouping and drops empty groups.
+export function filterMenu(categories, query) {
+  const needle = String(query || '').trim().toLowerCase()
+  if (!needle) return categories || []
+  return (categories || [])
+    .map((category) => ({ ...category, items: (category.items || []).filter((item) => item.name.toLowerCase().includes(needle)) }))
+    .filter((category) => category.items.length > 0)
+}
