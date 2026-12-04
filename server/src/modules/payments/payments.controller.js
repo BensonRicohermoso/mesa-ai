@@ -1,4 +1,9 @@
-import { confirmPayment, getOrderForCashier, listPendingPayments } from "./payments.service.js";
+import {
+  confirmPayment,
+  getManualOrderOptions,
+  getOrderForCashier,
+  listPendingPayments,
+} from "./payments.service.js";
 import { invalidatePlanningCache } from "../ai/planning.service.js";
 import { extractOrderRef, parseScannedAt } from "../../lib/staff-orders.js";
 import { cancelUnpaidOrder } from "../../lib/order-cancel.js";
@@ -18,6 +23,11 @@ export async function getCashierOrder(req, res, next) {
     if (!orderRef) throw validationError("That is not a valid order reference.");
     res.json({ order: await getOrderForCashier(orderRef), scannedAt: new Date().toISOString() });
   } catch (error) { next(error); }
+}
+
+// Tables and menu for the counter's manual order form.
+export async function getManualOptions(_req, res, next) {
+  try { res.json(await getManualOrderOptions()); } catch (error) { next(error); }
 }
 
 export async function postPayment(req, res, next) {
