@@ -29,3 +29,19 @@ test("manual orders get a cashier-only idempotency key and a trimmed table code"
   assert.equal(result.idempotencyKey, `${MANUAL_ORDER_KEY_PREFIX}a1b2c3`);
   assert.deepEqual(result.items, [{ menuItemId: ADOBO, quantity: 2, notes: null }]);
 });
+
+test("manual orders merge repeated items and keep notes, like QR orders", () => {
+  const result = validateManualOrder(body({
+    customerNotes: "  Takeout  ",
+    items: [
+      { menuItemId: ADOBO, quantity: 1, notes: "No onions" },
+      { menuItemId: RICE, quantity: 3 },
+      { menuItemId: ADOBO, quantity: 2 },
+    ],
+  }));
+  assert.equal(result.customerNotes, "Takeout");
+  assert.deepEqual(result.items, [
+    { menuItemId: ADOBO, quantity: 3, notes: "No onions" },
+    { menuItemId: RICE, quantity: 3, notes: null },
+  ]);
+});
