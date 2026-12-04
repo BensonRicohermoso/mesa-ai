@@ -29,3 +29,17 @@ export function cancelOrder(orderRef, reason) {
 export function getManualOrderOptions() {
   return request('/manual-order/options')
 }
+
+// Create an unpaid order for a walk-in customer. Returns { order, scannedAt },
+// the same shape as lookupOrder, so it goes straight to the payment form.
+export function createManualOrder({ tableCode, idempotencyKey, customerNotes, items }) {
+  return request('/orders', {
+    method: 'POST',
+    body: JSON.stringify({
+      tableCode,
+      idempotencyKey,
+      ...(customerNotes ? { customerNotes } : {}),
+      items,
+    }),
+  })
+}
