@@ -39,3 +39,24 @@ test('the cart stops at the server line limit', () => {
   for (let i = 0; i < MAX_ORDER_LINES + 5; i += 1) cart = addItem(cart, `item-${i}`)
   assert.equal(cart.length, MAX_ORDER_LINES)
 })
+
+test('prices and totals are previewed from the menu in centavos', () => {
+  const cart = [{ menuItemId: 'adobo', quantity: 2, notes: '' }, { menuItemId: 'tea', quantity: 3, notes: '' }]
+  const priced = priceCart(cart, indexMenu(categories))
+  assert.equal(priced.total, 548.5)
+  assert.equal(priced.itemCount, 5)
+  assert.equal(priced.lines[1].lineTotal, 178.5)
+})
+
+test('request items drop empty notes and never carry prices', () => {
+  const cart = setNotes([{ menuItemId: 'adobo', quantity: 1, notes: '' }, { menuItemId: 'tea', quantity: 2, notes: '' }], 'adobo', '  no onions ')
+  assert.deepEqual(toOrderItems(cart), [
+    { menuItemId: 'adobo', quantity: 1, notes: 'no onions' },
+    { menuItemId: 'tea', quantity: 2 },
+  ])
+})
+
+test('menu search keeps categories that still have matches', () => {
+  assert.deepEqual(filterMenu(categories, 'tea').map((category) => category.name), ['Drinks'])
+  assert.equal(filterMenu(categories, '').length, 2)
+})
