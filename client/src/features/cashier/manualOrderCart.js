@@ -21,3 +21,8 @@ export function setQuantity(cart, menuItemId, quantity) {
   const capped = Math.min(Math.floor(quantity), MAX_ITEM_QUANTITY)
   return cart.map((line) => (line.menuItemId === menuItemId ? { ...line, quantity: capped } : line))
 }
+
+export function setNotes(cart, menuItemId, notes) {
+  const trimmed = String(notes ?? '').slice(0, MAX_LINE_NOTE_LENGTH)
+  return cart.map((line) => (line.menuItemId === menuItemId ? { ...line, notes: trimmed } : line))
+}
